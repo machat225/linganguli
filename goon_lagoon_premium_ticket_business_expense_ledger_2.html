@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goon Lagoon premium — Nocturne Vault & Ticket Ledger</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, Bricolage Grotesque, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Bricolage Grotesque"', 'sans-serif'],
+                        mystic: ['"Cinzel"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        abyss: '#07090E',
+                        obsidian: '#0E131F',
+                        vault: '#141B2B',
+                        mist: '#1E273D',
+                        moonlight: '#E6E9F2',
+                        moon: '#E2B857',
+                        crimson: '#F43F5E',
+                        spectral: '#38BDF8',
+                        lagoon: '#10B981',
+                        arcane: '#A855F7'
+                    },
+                    boxShadow: {
+                        card: '0 12px 35px -10px rgba(0, 0, 0, 0.75)',
+                        float: '0 20px 50px -12px rgba(0, 0, 0, 0.9)',
+                        glowMoon: '0 0 25px -5px rgba(226, 184, 87, 0.25)',
+                        glowLagoon: '0 0 28px -5px rgba(16, 185, 129, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090E;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.08), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.07), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(226, 184, 87, 0.06), transparent 45%);
+            color: #E6E9F2;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.7s ease, filter 0.7s ease;
+        }
+        body.oracle-mode {
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(168, 85, 247, 0.22), transparent 45%),
+                radial-gradient(circle at 80% 30%, rgba(16, 185, 129, 0.18), transparent 45%),
+                radial-gradient(circle at 50% 85%, rgba(226, 184, 87, 0.16), transparent 50%);
+        }
+        body.matrix-mode {
+            filter: hue-rotate(85deg) contrast(1.08);
+        }
+        .font-tabular {
+            font-variant-numeric: tabular-nums;
+        }
+        .glass-panel {
+            background: rgba(14, 19, 31, 0.82);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(230, 233, 242, 0.08);
+        }
+        .mystic-shimmer {
+            background: linear-gradient(120deg, rgba(226,184,87,0.12) 0%, rgba(168,85,247,0.12) 50%, rgba(16,185,129,0.12) 100%);
+        }
+        @keyframes pulseSigil {
+            0%, 100% { box-shadow: 0 0 12px rgba(226, 184, 87, 0.25); }
+            50% { box-shadow: 0 0 26px rgba(168, 85, 247, 0.55); }
+        }
+        .sigil-glow {
+            animation: pulseSigil 4s infinite ease-in-out;
+        }
+        /* Book of Ra Relikt-Animationen */
+        @keyframes bookOpenPulse {
+            0% { transform: scale(0.65) rotateY(45deg); opacity: 0; }
+            25% { transform: scale(1.06) rotateY(0deg); opacity: 1; }
+            85% { transform: scale(1) rotateY(0deg); opacity: 1; }
+            100% { transform: scale(0.92) translateY(-16px); opacity: 0; }
+        }
+        @keyframes sunRaySpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes glyphFloatUp {
+            0% { transform: translateY(20px) scale(0.7); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-140px) scale(1.25) rotate(15deg); opacity: 0; }
+        }
+        .book-of-ra-card {
+            animation: bookOpenPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .ra-sunburst {
+            animation: sunRaySpin 14s linear infinite;
+        }
+        .ra-glyph-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: glyphFloatUp 2.2s ease-out forwards;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07090E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(226, 184, 87, 0.22);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(226, 184, 87, 0.45);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-moon selection:text-abyss relative">
+
+    <!-- Subtiles Easter-Egg Partikel-Canvas (aktiviert sich bei Geheimcodes) -->
+    <canvas id="lagoon-particles" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-700"></canvas>
+
+    <!-- Book of Ra / Pharaonen-Vault & Speed Ausgaben Effekt Overlay -->
+    <div id="book-of-ra-overlay" class="fixed inset-0 pointer-events-none z-[65] hidden flex items-center justify-center p-4">
+        <div id="ra-relic-box" class="book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-moon bg-gradient-to-b from-[#1E160A] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(226,184,87,0.55)] overflow-hidden">
+            <!-- Rotierende Sonnenstrahlen im Hintergrund -->
+            <div id="ra-sunburst-bg" class="ra-sunburst absolute -inset-16 opacity-20 pointer-events-none"
+                style="background: repeating-conic-gradient(from 0deg, rgba(226,184,87,0.45) 0deg 10deg, transparent 10deg 20deg);">
+            </div>
+            <div class="relative z-10 space-y-2.5">
+                <div id="ra-glyph-header" class="flex items-center justify-center gap-2 text-moon/75 font-mystic text-xs tracking-[0.28em]">
+                    <span>𓂀</span><span>𓆣</span><span>𓋹</span>
+                </div>
+                <div id="ra-relic-icon" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-moon via-amber-500 to-yellow-700 text-abyss flex items-center justify-center text-3xl shadow-[0_0_30px_rgba(226,184,87,0.65)] border border-amber-200/60">
+                    📖
+                </div>
+                <div id="ra-gif-wrapper" class="hidden mx-auto w-48 h-40 rounded-2xl overflow-hidden border-2 border-crimson/70 shadow-[0_0_30px_rgba(244,63,94,0.55)] bg-abyss">
+                    <img id="ra-speed-gif" src="https://media1.tenor.com/m/ap6LSaSeQ_kAAAAC/ishowspeed-try-not-to-laugh.gif"
+                        onerror="this.onerror=null; this.src='https://placehold.co/320x260/1E0A12/F43F5E?text=SPEED+%F0%9F%98%A3%F0%9F%A4%AD';"
+                        alt="IShowSpeed Trying Not To Laugh" class="w-full h-full object-cover">
+                </div>
+                <div id="ra-relic-subtitle" class="font-mystic text-[11px] uppercase tracking-[0.25em] text-moon/90">
+                    BOOK OF LAGOON // FREISPIELE
+                </div>
+                <h3 id="ra-relic-title" class="font-mystic font-extrabold text-xl text-moonlight tracking-wider">
+                    DAS BUCH ÖFFNET SICH!
+                </h3>
+                <div id="ra-relic-value" class="font-mono text-lg font-extrabold text-lagoon bg-abyss/85 border border-moon/30 rounded-2xl py-2 px-4 inline-block">
+                    +0,00 €
+                </div>
+                <p id="ra-relic-desc" class="text-[11px] text-moonlight/70">
+                    Goldener Skarabäus-Gewinn verbucht
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-abyss/85 backdrop-blur-xl border-b border-moonlight/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Mark (Easter Egg #1: 7x klicken auf das GLP-Siegel) -->
+            <div class="flex items-center gap-3.5 select-none">
+                <button type="button" id="glp-sigil-btn" onclick="handleSigilClick()" title="Das Siegel der Lagune..."
+                    class="w-11 h-11 rounded-2xl bg-gradient-to-br from-vault via-obsidian to-abyss border border-moon/40 text-moon flex items-center justify-center shadow-glowMoon sigil-glow active:scale-90 transition-transform cursor-pointer relative group">
+                    <span class="font-mystic font-extrabold text-sm tracking-widest group-hover:scale-105 transition-transform">GLP</span>
+                    <span id="sigil-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-arcane animate-ping"></span>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-mystic font-bold text-base sm:text-lg tracking-wider text-moonlight">Goon Lagoon <span class="text-moon">premium</span></span>
+                        <span id="brand-badge-pill" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-moon/15 border border-moon/30 text-moon tracking-widest">GLP</span>
+                    </div>
+                    <p id="brand-subtitle" class="text-xs text-moonlight/50 hidden sm:block">Nocturne Vault · Memberships, Listed Tickets & Gesamtbilanz</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Währungs-Umschalter (EUR <-> GBP) -->
+                <div class="flex items-center bg-obsidian border border-moonlight/15 rounded-full p-1 shadow-card" title="Anzeigewährung zwischen Euro (€) und Britischen Pfund (£) wechseln">
+                    <button type="button" id="curr-btn-EUR" onclick="setActiveCurrency('EUR')"
+                        class="px-2.5 py-1.5 text-xs font-mono font-bold rounded-full bg-moon text-abyss transition-all">
+                        € EUR
+                    </button>
+                    <button type="button" id="curr-btn-GBP" onclick="setActiveCurrency('GBP')"
+                        class="px-2.5 py-1.5 text-xs font-mono font-bold rounded-full text-moonlight/65 hover:text-moonlight transition-all">
+                        £ GBP
+                    </button>
+                    <button type="button" onclick="openExchangeRateModal()" title="Live-Wechselkurs € ↔ £ anzeigen oder anpassen"
+                        class="px-2.5 py-1.5 text-[11px] font-mono font-semibold text-moon hover:underline flex items-center gap-1.5">
+                        <span id="header-fx-dot" class="w-1.5 h-1.5 rounded-full bg-moonlight/30" title="Kurs-Status"></span>
+                        <span id="header-fx-rate">1€=0,85£</span>
+                    </button>
+                </div>
+
+                <!-- Netto / Brutto Schnellrechner Button -->
+                <button type="button" onclick="openTaxCalculatorModal()" title="Eigenständiger Netto ↔ Brutto Rechner"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-moonlight/15 text-moonlight/90 hover:border-moon/50 hover:text-moon shadow-card transition-all">
+                    <i class="ph-bold ph-calculator text-moon text-sm"></i>
+                    <span>Netto / Brutto</span>
+                </button>
+
+                <!-- Kategorien verwalten -->
+                <button type="button" onclick="openCategoryDrawer()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-moonlight/15 text-moonlight/90 hover:border-spectral/50 hover:text-spectral shadow-card transition-all">
+                    <i class="ph-bold ph-tag text-spectral text-sm"></i>
+                    <span>Kategorien</span>
+                </button>
+
+                <!-- Cloud Sync Button -->
+                <button type="button" id="header-sync-btn" onclick="openCloudSyncModal()" title="Geräte-Synchronisation (MacBook, PC & Handy)"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-lagoon/35 text-moonlight/90 hover:border-lagoon hover:text-lagoon shadow-card transition-all">
+                    <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-moon animate-pulse"></span>
+                    <span id="header-sync-label">Sync</span>
+                </button>
+
+                <!-- Primary CTA: Neue Buchung -->
+                <button type="button" onclick="openExpenseDrawer()"
+                    class="flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold rounded-full bg-gradient-to-r from-moon to-amber-500 text-abyss hover:brightness-110 shadow-glowMoon transition-all active:scale-95">
+                    <i class="ph-bold ph-plus text-base"></i>
+                    <span>Buchung erfassen</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+        <!-- Filter & Export Bar -->
+        <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Monat Filter -->
+                <div class="relative">
+                    <select id="filter-month" onchange="renderApp()"
+                        class="appearance-none bg-abyss/90 border border-moonlight/15 rounded-full pl-4 pr-9 py-2 text-xs font-bold text-moonlight cursor-pointer focus:outline-none focus:border-moon">
+                        <option value="ALL">Alle Zeiträume</option>
+                    </select>
+                    <i class="ph-bold ph-caret-down text-xs text-moonlight/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Kategorie Filter -->
+                <div class="relative">
+                    <select id="filter-category" onchange="renderApp()"
+                        class="appearance-none bg-abyss/90 border border-moonlight/15 rounded-full pl-4 pr-9 py-2 text-xs font-bold text-moonlight cursor-pointer focus:outline-none focus:border-moon">
+                        <option value="ALL">Alle Kategorien</option>
+                    </select>
+                    <i class="ph-bold ph-caret-down text-xs text-moonlight/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Fehlende Belege Filter -->
+                <button type="button" id="btn-filter-missing" onclick="toggleMissingReceiptsFilter()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/90 border border-moonlight/15 text-moonlight/75 hover:border-crimson/60 transition-all">
+                    <i class="ph-bold ph-warning-circle text-crimson"></i>
+                    <span>Fehlende Belege (<span id="missing-count-badge">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Export / Backup Actions -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportCSV()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/80 hover:bg-mist text-moonlight/85 border border-moonlight/10 transition-colors">
+                    <i class="ph-bold ph-file-csv text-lagoon"></i>
+                    <span>CSV Export</span>
+                </button>
+                <button type="button" onclick="exportJSON()"
+                    class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/80 hover:bg-mist text-moonlight/85 border border-moonlight/10 transition-colors">
+                    <i class="ph-bold ph-download-simple text-spectral"></i>
+                    <span>Backup</span>
+                </button>
+                <label class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/80 hover:bg-mist text-moonlight/85 border border-moonlight/10 cursor-pointer transition-colors">
+                    <i class="ph-bold ph-upload-simple text-moonlight/65"></i>
+                    <span>Import</span>
+                    <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                </label>
+                <button type="button" onclick="confirmClearAllData()" title="Alle Daten auf 0,00 zurücksetzen"
+                    class="flex items-center gap-1 px-3 py-2 text-xs font-bold rounded-full bg-crimson/15 hover:bg-crimson hover:text-white text-crimson border border-crimson/25 transition-colors">
+                    <i class="ph-bold ph-trash"></i>
+                    <span class="hidden sm:inline">Nullifizieren</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4 KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <!-- KPI 1: Gesamtausgaben (Memberships & Ticket-Einkauf aus Listed/Sold) -->
+            <div class="bg-gradient-to-br from-vault via-obsidian to-abyss rounded-3xl p-6 border border-moon/25 shadow-float relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-moon/10 blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-moonlight/60">Ausgaben (Memberships & EK)</span>
+                    <span class="w-9 h-9 rounded-2xl bg-moon/15 border border-moon/25 flex items-center justify-center text-moon">
+                        <i class="ph-bold ph-wallet text-lg"></i>
+                    </span>
+                </div>
+                <div id="kpi-expenses-total" class="font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2">
+                    0,00 €
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-moonlight/60 font-mono">
+                    <span>Memberships: <strong id="kpi-expenses-mem" class="text-moonlight">0,00 €</strong></span>
+                    <span>•</span>
+                    <span>Ticket-EK: <strong id="kpi-expenses-ticket-ek" class="text-moon">0,00 €</strong></span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Aktive Listed Tickets -->
+            <div class="glass-panel rounded-3xl p-6 shadow-card relative overflow-hidden hover:border-spectral/30 transition-colors">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-moonlight/60">Listed Tickets (Aktiv)</span>
+                    <span class="w-9 h-9 rounded-2xl bg-spectral/15 border border-spectral/25 flex items-center justify-center text-spectral">
+                        <i class="ph-bold ph-tag text-lg"></i>
+                    </span>
+                </div>
+                <div id="kpi-listed-total" class="font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2">
+                    0,00 €
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-moonlight/60">
+                    <span id="kpi-listed-count" class="font-bold text-spectral">0 Tickets (EK: 0,00 €)</span>
+                    <span id="kpi-listed-potential" class="font-mono font-semibold text-moonlight/80">Pot.: +0,00 €</span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Sold Tickets & Ticket-Gewinnmarge -->
+            <div class="glass-panel rounded-3xl p-6 border-lagoon/25 shadow-card relative overflow-hidden hover:border-lagoon/45 transition-colors">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-lagoon">Sold Tickets & Marge</span>
+                    <span class="w-9 h-9 rounded-2xl bg-lagoon/15 border border-lagoon/25 flex items-center justify-center text-lagoon">
+                        <i class="ph-bold ph-ticket text-lg"></i>
+                    </span>
+                </div>
+                <div id="kpi-sold-revenue" class="font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2">
+                    0,00 €
+                </div>
+                <div class="flex items-center justify-between text-xs text-moonlight/65">
+                    <span class="font-semibold">Ticket-Marge: <strong id="kpi-sold-margin" class="font-mono text-lagoon">+0,00 €</strong></span>
+                    <span id="kpi-sold-pct" class="font-mono font-bold px-2 py-0.5 rounded-full bg-lagoon/15 text-lagoon">0,0 %</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: Gesamtbilanz (Overall Plus / Minus) - Easter Egg #3: Doppelklick für Prophezeiung -->
+            <div id="kpi-balance-card" ondblclick="triggerBalanceProphecy()" title="Doppelklick für das Bilanz-Orakel..."
+                class="glass-panel rounded-3xl p-6 border-2 border-moonlight/15 shadow-card relative overflow-hidden cursor-pointer select-none transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-moonlight/65">Gesamtbilanz (Overall)</span>
+                    <span id="kpi-balance-icon" class="w-9 h-9 rounded-2xl bg-moonlight/10 flex items-center justify-center text-moonlight">
+                        <i class="ph-bold ph-scales text-lg"></i>
+                    </span>
+                </div>
+                <div id="kpi-overall-balance" class="font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2">
+                    0,00 €
+                </div>
+                <div class="flex items-center justify-between text-xs text-moonlight/60">
+                    <span id="kpi-balance-formula" class="font-mono text-[11px]">Sold − Ausgaben</span>
+                    <span id="kpi-balance-badge" class="font-bold px-2 py-0.5 rounded-full bg-mist text-moonlight">Ausgeglichen</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pipeline Quick-Action Banner (Listed -> Sold 1-Klick-Workflow) -->
+        <section id="listed-pipeline-bar" class="hidden bg-gradient-to-r from-spectral/10 via-obsidian to-lagoon/10 border border-spectral/25 rounded-3xl p-4 sm:p-5 shadow-card">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-spectral/20 border border-spectral/40 text-spectral flex items-center justify-center font-bold text-sm">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                    </span>
+                    <div>
+                        <h2 class="font-display font-bold text-base text-moonlight">Aktive Listed Tickets — Direkt als „Sold Tickets“ verbuchen</h2>
+                        <p class="text-xs text-moonlight/55">Klicke auf ein gelistetes Ticket, um es sofort in die Kategorie „Sold Tickets“ zu übernehmen.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openSoldFromListedModal()"
+                    class="self-start sm:self-auto px-4 py-2 rounded-full bg-lagoon text-abyss font-bold text-xs hover:brightness-110 transition-all flex items-center gap-1.5">
+                    <i class="ph-bold ph-check-circle"></i>
+                    <span>Sold aus Listed wählen</span>
+                </button>
+            </div>
+            <div id="listed-quick-pills" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Ledger Table Section -->
+        <section class="glass-panel rounded-3xl shadow-card overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-moonlight/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display font-bold text-xl text-moonlight">Buchungsjournal & Ticket-Pipeline</h2>
+                    <p id="table-subtitle" class="text-xs text-moonlight/55 mt-0.5">0 Einträge im ausgewählten Zeitraum</p>
+                </div>
+
+                <!-- Search Input (Easter Egg #2: Geheime Suchbegriffe wie 'lagoon', 'oracle', 'matrix', '42') -->
+                <div class="relative w-full sm:w-72">
+                    <i class="ph-bold ph-magnifying-glass text-moonlight/40 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
+                    <input type="text" id="search-input" oninput="handleSearchInput()" placeholder="Event, Anbieter, Ticket suchen..."
+                        class="w-full bg-abyss/90 border border-moonlight/15 rounded-full pl-9 pr-4 py-2 text-xs font-medium text-moonlight placeholder:text-moonlight/35 focus:outline-none focus:border-moon">
+                </div>
+            </div>
+
+            <!-- Responsive Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-abyss/60 border-b border-moonlight/10 text-[11px] font-bold uppercase tracking-wider text-moonlight/50">
+                            <th class="py-3.5 px-4 sm:px-6 cursor-pointer hover:text-moon" onclick="toggleSort('date')">Datum ↕</th>
+                            <th class="py-3.5 px-4">Anbieter / Event & Ticket</th>
+                            <th class="py-3.5 px-4">Kategorie & Gewinnmarge</th>
+                            <th class="py-3.5 px-4 text-right cursor-pointer hover:text-moon" onclick="toggleSort('grossAmount')">Betrag / VK ↕</th>
+                            <th class="py-3.5 px-4 text-center">Beleg</th>
+                            <th class="py-3.5 px-4 sm:px-6 text-right">Aktionen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledger-tbody" class="divide-y divide-moonlight/10 text-sm">
+                        <!-- Wird dynamisch per JS befüllt -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden py-14 px-6 text-center">
+                <div class="w-14 h-14 rounded-3xl bg-vault border border-moon/20 text-moon flex items-center justify-center mx-auto mb-3 shadow-glowMoon">
+                    <i class="ph-bold ph-moon-stars text-2xl"></i>
+                </div>
+                <h3 class="font-mystic font-bold text-lg text-moonlight">Die Lagune ruht im Dunkeln</h3>
+                <p class="text-xs text-moonlight/55 max-w-md mx-auto mt-1 mb-5">
+                    Noch keine Buchungen im Tresor. Erfasse jetzt deine ersten Memberships, Listed Tickets oder Verkäufe.
+                </p>
+                <button type="button" onclick="openExpenseDrawer()"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-moon text-abyss font-bold text-xs hover:brightness-110 transition-all">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>Erste Buchung anlegen</span>
+                </button>
+            </div>
+
+            <!-- Table Footer Totals -->
+            <div id="table-footer-summary" class="hidden bg-abyss/70 border-t border-moonlight/10 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
+                <div class="font-bold text-moonlight/65">
+                    Gefilterte Ansicht: <span id="footer-count" class="text-moonlight">0 Buchungen</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono">
+                    <div>Gesamtsumme: <strong id="footer-total-gross" class="text-moonlight">0,00 €</strong></div>
+                    <div id="footer-margin-wrapper" class="hidden">Sold Gewinnmarge: <strong id="footer-total-margin" class="text-lagoon">+0,00 €</strong></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mysteriöser Footer mit verstecktem Mond-Runen Easter Egg (#4) -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-[11px] text-moonlight/35 border-t border-moonlight/5">
+        <div class="font-mono">GOON LAGOON PREMIUM // GLP NOCTURNE EDITION</div>
+        <button type="button" onclick="openSecretOracleModal()" title="Ein leises Flüstern aus der Tiefe..."
+            class="flex items-center gap-1.5 text-moonlight/30 hover:text-moon transition-colors cursor-pointer">
+            <span class="font-mono tracking-widest">☽ ✧ ☾</span>
+        </button>
+    </footer>
+
+    <!-- ======================================================================= -->
+    <!-- DRAWER 1: BUCHUNG ERFASSEN / BEARBEITEN                                 -->
+    <!-- ======================================================================= -->
+    <div id="expense-drawer-backdrop" onclick="closeExpenseDrawer()" class="fixed inset-0 bg-abyss/80 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="expense-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-obsidian border-l border-moonlight/15 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-5 bg-abyss/90 border-b border-moonlight/10 flex items-center justify-between">
+            <div>
+                <h2 id="drawer-title" class="font-display font-bold text-xl text-moonlight">Neue Buchung erfassen</h2>
+                <p class="text-xs text-moonlight/55">Memberships, Listed Tickets oder Sold Tickets in € oder £ verbuchen</p>
+            </div>
+            <button type="button" onclick="closeExpenseDrawer()" class="w-9 h-9 rounded-full bg-vault hover:bg-mist flex items-center justify-center text-moonlight">
+                <i class="ph-bold ph-x text-base"></i>
+            </button>
+        </div>
+
+        <form id="expense-form" onsubmit="saveExpenseForm(event)" class="flex-1 overflow-y-auto p-6 space-y-5">
+            <input type="hidden" id="exp-id">
+            <input type="hidden" id="exp-source-listed-id">
+            <input type="hidden" id="exp-entry-currency" value="EUR">
+
+            <!-- Kategorie & Datum -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-moonlight/90">Kategorie *</label>
+                        <button type="button" onclick="openCategoryDrawer()" class="text-[11px] font-bold text-spectral hover:underline">Verwalten</button>
+                    </div>
+                    <select id="exp-category" onchange="handleCategoryChangeInForm()" required
+                        class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-moonlight">
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Buchungsdatum *</label>
+                    <input type="date" id="exp-date" required
+                        class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2 text-xs font-mono font-bold text-moonlight">
+                </div>
+            </div>
+
+            <!-- LISTED -> SOLD PICKER (Erscheint automatisch bei "Sold Tickets") -->
+            <div id="listed-picker-box" class="hidden bg-lagoon/10 border border-lagoon/35 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-moonlight flex items-center gap-1.5">
+                        <i class="ph-bold ph-ticket text-lagoon text-base"></i> Aus deinen „Listed Tickets“ übernehmen
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lagoon text-abyss">1-Klick-Sold</span>
+                </div>
+                <div id="listed-picker-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                    <!-- Dynamische Liste der aktuell gelisteten Tickets -->
+                </div>
+            </div>
+
+            <!-- Anzahl / Stückzahl & Preis-Modus -->
+            <div class="bg-vault/80 border border-moonlight/10 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-moonlight/90">Anzahl Tickets / Memberships</label>
+                    <span id="preview-unit-price" class="font-mono text-[11px] font-semibold text-moonlight/55">1 Stk. · 0,00 € / Stk.</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="flex items-center bg-abyss border border-moonlight/15 rounded-xl overflow-hidden">
+                        <button type="button" onclick="adjustQuantity(-1)" class="px-3.5 py-2 font-bold text-moonlight hover:bg-mist">−</button>
+                        <input type="number" id="exp-quantity" min="1" value="1" oninput="updateTaxPreview()"
+                            class="w-full text-center bg-transparent font-mono text-sm font-bold text-moonlight focus:outline-none">
+                        <button type="button" onclick="adjustQuantity(1)" class="px-3.5 py-2 font-bold text-moonlight hover:bg-mist">+</button>
+                    </div>
+                    <select id="exp-price-scope" onchange="updateTaxPreview()"
+                        class="bg-abyss border border-moonlight/15 rounded-xl px-3 py-2 text-xs font-bold text-moonlight">
+                        <option value="total">Betrag gilt für ALLE zusammen (Gesamt)</option>
+                        <option value="unit">Betrag gilt PRO STÜCK (Einzelpreis)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ticket-Preiskalkulation (EK + VK -> Automatische Gewinnmarge) -->
+            <div id="ticket-margin-box" class="hidden bg-gradient-to-br from-moon/10 via-vault to-obsidian border border-moon/40 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-moon flex items-center gap-1.5">
+                        <i class="ph-bold ph-trend-up text-moon text-base"></i> Ticket-Preiskalkulation & Gewinnmarge
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="form-curr-toggle-btn" onclick="toggleFormCurrency()"
+                            class="flex items-center gap-1.5 px-3 py-1 text-[11px] font-mono font-bold rounded-full bg-moon text-abyss hover:brightness-110 active:scale-95 transition-all shadow-xs"
+                            title="Mit einem Klick zwischen € EUR und £ GBP wechseln">
+                            <i class="ph-bold ph-arrows-left-right"></i>
+                            <span id="form-curr-toggle-label">€ EUR</span>
+                        </button>
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-abyss border border-moon/30 text-moon">VK − EK</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label id="exp-cost-label" class="block text-[11px] font-semibold text-moonlight/70 mb-1">Einkaufspreis / EK Brutto</label>
+                        <div class="relative">
+                            <input type="text" id="exp-cost-basis" inputmode="decimal" placeholder="0,00" oninput="updateTaxPreview()"
+                                class="w-full bg-abyss border border-moonlight/20 rounded-xl pl-3 pr-7 py-2 font-mono text-sm font-bold font-tabular text-moonlight focus:border-moon focus:outline-none">
+                            <span id="cost-currency-symbol" class="form-currency-symbol absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-moon/70">€</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label id="exp-sale-label" class="block text-[11px] font-semibold text-moonlight/70 mb-1">Verkaufspreis / VK Brutto</label>
+                        <div class="relative">
+                            <input type="text" id="exp-sale-price" inputmode="decimal" placeholder="0,00" oninput="syncSalePriceWithMainAmount()"
+                                class="w-full bg-abyss border border-moonlight/20 rounded-xl pl-3 pr-7 py-2 font-mono text-sm font-bold font-tabular text-moonlight focus:border-moon focus:outline-none">
+                            <span id="sale-currency-symbol" class="form-currency-symbol absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs font-bold text-moon/70">€</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-abyss/90 border border-moonlight/10 text-moonlight rounded-xl px-3.5 py-2.5 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                    <span class="text-moonlight/60 text-[11px]">Berechnete Gewinnmarge (VK − EK):</span>
+                    <span id="preview-margin" class="font-bold text-lagoon font-tabular">+0,00 € (0,0 %)</span>
+                </div>
+            </div>
+
+            <!-- Betrag, Netto/Brutto-Umschalter & Steuersatz -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label id="exp-amount-label" class="block text-xs font-bold text-moonlight/90">Bruttobetrag (€) *</label>
+                        <div class="flex items-center gap-1">
+                            <button type="button" id="mem-curr-toggle-btn" onclick="toggleFormCurrency()" title="Währung zwischen € EUR und £ GBP wechseln"
+                                class="text-[10px] font-mono font-bold bg-moon text-abyss hover:brightness-110 px-2 py-0.5 rounded-full transition-colors">
+                                <span id="mem-curr-toggle-label">€ EUR</span>
+                            </button>
+                            <button type="button" onclick="swapNetGrossMode()" title="Wert zwischen Netto und Brutto umrechnen"
+                                class="text-[10px] font-bold bg-arcane/20 text-purple-300 border border-arcane/35 hover:bg-arcane hover:text-white px-2 py-0.5 rounded-full transition-colors flex items-center gap-1">
+                                <i class="ph-bold ph-arrows-left-right"></i> Netto ↔ Brutto
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <input type="text" id="exp-amount" inputmode="decimal" placeholder="0,00" required oninput="updateTaxPreview()"
+                            class="w-full bg-abyss border border-moonlight/20 rounded-2xl pl-3.5 pr-8 py-2.5 font-mono text-lg font-bold font-tabular text-moonlight focus:border-moon focus:outline-none">
+                        <span class="form-currency-symbol absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-moon/70">€</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Eingabebasis & Steuersatz</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="exp-input-mode" onchange="updateTaxPreview()"
+                            class="bg-abyss border border-moonlight/20 rounded-2xl px-2.5 py-2.5 text-xs font-bold text-moonlight">
+                            <option value="gross">Brutto</option>
+                            <option value="net">Netto</option>
+                        </select>
+                        <select id="exp-vat" onchange="handleVatChange()"
+                            class="bg-abyss border border-moonlight/20 rounded-2xl px-2.5 py-2.5 text-xs font-mono font-bold text-moonlight">
+                            <option value="19">19 %</option>
+                            <option value="7">7 %</option>
+                            <option value="0">0 %</option>
+                            <option value="custom">Indiv.</option>
+                        </select>
+                    </div>
+                    <div id="custom-vat-wrapper" class="hidden mt-2">
+                        <input type="text" id="exp-vat-custom" inputmode="decimal" placeholder="Steuersatz in %" oninput="updateTaxPreview()"
+                            class="w-full bg-abyss border border-moonlight/20 rounded-xl px-3 py-1.5 font-mono text-xs font-bold text-moonlight">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Netto/MwSt/Brutto Zusammenfassung -->
+            <div class="bg-abyss/80 border border-moonlight/10 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center font-mono">
+                <div>
+                    <div class="text-[10px] font-sans font-bold uppercase text-moonlight/45">Netto</div>
+                    <div id="preview-net" class="text-xs font-bold text-moonlight mt-0.5">0,00 €</div>
+                </div>
+                <div class="border-x border-moonlight/10">
+                    <div id="preview-vat-label" class="text-[10px] font-sans font-bold uppercase text-moonlight/45">MwSt. (19%)</div>
+                    <div id="preview-vat" class="text-xs font-bold text-crimson mt-0.5">0,00 €</div>
+                </div>
+                <div>
+                    <div class="text-[10px] font-sans font-bold uppercase text-moonlight/45">Brutto</div>
+                    <div id="preview-gross" class="text-xs font-bold text-moon mt-0.5">0,00 €</div>
+                </div>
+            </div>
+
+            <!-- Anbieter & Beschreibung -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Anbieter / Plattform *</label>
+                    <input type="text" id="exp-vendor" required placeholder="z.B. Ticketmaster, Eventim, StubHub"
+                        class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-moonlight">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Zahlungsmittel</label>
+                    <select id="exp-payment" class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-moonlight">
+                        <option value="Firmenkreditkarte">Firmenkreditkarte</option>
+                        <option value="PayPal Business">PayPal Business</option>
+                        <option value="Überweisung / SEPA">Überweisung / SEPA</option>
+                        <option value="Stripe / Auszahlung">Stripe / Auszahlung</option>
+                        <option value="Bar / Sonstiges">Bar / Sonstiges</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Event / Ticket-Beschreibung *</label>
+                <input type="text" id="exp-desc" required placeholder="z.B. 2x VIP Front of Stage / Membership Q1"
+                    class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-moonlight">
+            </div>
+
+            <!-- Beleg Checkbox -->
+            <label class="flex items-center gap-3 bg-vault/70 border border-moonlight/10 rounded-2xl p-3.5 cursor-pointer">
+                <input type="checkbox" id="exp-receipt" checked class="w-4 h-4 accent-moon rounded">
+                <div>
+                    <span class="block text-xs font-bold text-moonlight">Rechnung / Beleg liegt digital vor</span>
+                    <span class="block text-[11px] text-moonlight/55">Für Buchhaltung & Vorsteuerabzug markieren</span>
+                </div>
+            </label>
+
+            <!-- Submit Buttons -->
+            <div class="pt-2 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeExpenseDrawer()"
+                    class="px-5 py-3 rounded-full border border-moonlight/20 text-xs font-bold text-moonlight/80 hover:bg-mist">
+                    Abbrechen
+                </button>
+                <button type="submit"
+                    class="px-6 py-3 rounded-full bg-moon text-abyss text-xs font-bold hover:brightness-110 shadow-glowMoon flex items-center gap-2">
+                    <i class="ph-bold ph-check"></i>
+                    <span>Buchung speichern</span>
+                </button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- ======================================================================= -->
+    <!-- DRAWER 2: KATEGORIEN VERWALTEN                                          -->
+    <!-- ======================================================================= -->
+    <div id="category-drawer-backdrop" onclick="closeCategoryDrawer()" class="fixed inset-0 bg-abyss/80 backdrop-blur-xs z-40 hidden"></div>
+    <aside id="category-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-obsidian border-l border-moonlight/15 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-5 bg-abyss/90 border-b border-moonlight/10 flex items-center justify-between">
+            <div>
+                <h2 class="font-display font-bold text-xl text-moonlight">Kategorien verwalten</h2>
+                <p class="text-xs text-moonlight/55">Eigene Kategorien anlegen oder bearbeiten</p>
+            </div>
+            <button type="button" onclick="closeCategoryDrawer()" class="w-9 h-9 rounded-full bg-vault hover:bg-mist flex items-center justify-center text-moonlight">
+                <i class="ph-bold ph-x text-base"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <form onsubmit="saveCategoryForm(event)" class="bg-vault/80 rounded-2xl p-4 border border-moonlight/10 space-y-3">
+                <input type="hidden" id="cat-edit-id">
+                <div class="text-xs font-bold text-moonlight" id="cat-form-title">Neue Kategorie hinzufügen</div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" id="cat-name" required placeholder="Kategoriename"
+                        class="col-span-2 bg-abyss border border-moonlight/15 rounded-xl px-3 py-2 text-xs font-bold text-moonlight">
+                    <input type="text" id="cat-code" maxlength="8" placeholder="Kürzel"
+                        class="bg-abyss border border-moonlight/15 rounded-xl px-3 py-2 font-mono text-xs font-bold uppercase text-moonlight">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <input type="color" id="cat-color" value="#E2B857" class="w-10 h-9 rounded-xl cursor-pointer border-0 bg-transparent">
+                    <div class="flex gap-2">
+                        <button type="button" id="cat-cancel-edit" onclick="resetCategoryForm()" class="hidden px-3 py-2 rounded-full text-xs font-bold text-moonlight/65 hover:bg-mist">Abbrechen</button>
+                        <button type="submit" class="px-4 py-2 rounded-full bg-moon text-abyss text-xs font-bold">Speichern</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="space-y-2" id="category-list-container"></div>
+
+            <div class="pt-2 border-t border-moonlight/10">
+                <button type="button" onclick="resetToDefaultTicketCategories()"
+                    class="w-full py-2.5 rounded-full bg-vault hover:bg-moon hover:text-abyss text-moonlight text-xs font-bold transition-colors border border-moonlight/10">
+                    Standard Ticket- & Membership-Kategorien laden
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================================================================= -->
+    <!-- CUSTOM MODAL (Netto/Brutto Schnellrechner, FX-Kurs, Orakel & Dialoge)   -->
+    <!-- ======================================================================= -->
+    <div id="custom-modal-backdrop" class="fixed inset-0 bg-abyss/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-obsidian rounded-3xl max-w-md w-full p-6 shadow-2xl border border-moon/25 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="custom-modal-title" class="font-mystic font-bold text-lg text-moon">Dialog</h3>
+                <button type="button" onclick="closeCustomModal()" class="w-8 h-8 rounded-full bg-vault hover:bg-mist flex items-center justify-center text-moonlight">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+            <div id="custom-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-vault border border-moon/35 text-moonlight px-4 py-3 rounded-2xl shadow-float flex items-center gap-2.5 text-xs font-bold">
+            <i class="ph-bold ph-sparkle text-moon text-base"></i>
+            <span id="toast-message">Gespeichert</span>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. CLOUD-SYNC & LOKALE PERSISTENZ KONFIGURATION
+        // =========================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'glp-nocturne-vault';
+        const LOCAL_STORAGE_KEY = 'glp_nocturne_vault_state_v1';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeVault = null;
+        let isApplyingRemoteUpdate = false;
+
+        // URL-Hash (?vault=...) oder Standard-Tresor-ID verwenden
+        function getVaultCodeFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const fromQuery = params.get('vault');
+                if (fromQuery) return sanitizeVaultCode(fromQuery);
+                if (window.location.hash && window.location.hash.startsWith('#vault=')) {
+                    return sanitizeVaultCode(window.location.hash.replace('#vault=', ''));
+                }
+            } catch (e) {}
+            return 'GLP-MAIN-VAULT';
+        }
+
+        function sanitizeVaultCode(code) {
+            const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            return clean.length >= 3 ? clean.substring(0, 32) : 'GLP-MAIN-VAULT';
+        }
+
+        let activeVaultCode = getVaultCodeFromUrl();
+
+        const DEFAULT_CATEGORIES = [
+            { id: 'cat-mem', name: 'Ausgaben von Memberships', code: 'MEM', color: '#F43F5E' },
+            { id: 'cat-listed', name: 'Listed Tickets + Preis', code: 'LISTED', color: '#38BDF8' },
+            { id: 'cat-sold', name: 'Sold Tickets', code: 'SOLD', color: '#10B981' }
+        ];
+
+        let currencySettings = {
+            active: 'EUR',
+            eurToGbp: 0.85,
+            lastUpdated: null,
+            isLive: false
+        };
+
+        let expenses = [];
+        let categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        let filterMissingOnly = false;
+        let sortConfig = { key: 'date', direction: 'desc' };
+
+        function saveStateToLocalBrowser() {
+            try {
+                const payload = {
+                    vaultCode: activeVaultCode,
+                    updatedAt: new Date().toISOString(),
+                    expenses,
+                    categories,
+                    currencySettings
+                };
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('Lokales Speichern im Browser eingeschränkt:', e);
+            }
+        }
+
+        function loadStateFromLocalBrowser() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (!raw) return false;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.expenses)) {
+                    expenses = parsed.expenses;
+                }
+                if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                    categories = parsed.categories;
+                }
+                if (parsed.currencySettings && typeof parsed.currencySettings === 'object') {
+                    currencySettings = {
+                        ...currencySettings,
+                        ...parsed.currencySettings
+                    };
+                }
+                return true;
+            } catch (e) {
+                console.warn('Fehler beim Laden aus lokalem Browser-Speicher:', e);
+                return false;
+            }
+        }
+
+        function updateSyncStatusUI(state, text) {
+            const dot = document.getElementById('header-sync-dot');
+            const label = document.getElementById('header-sync-label');
+            if (label) label.textContent = text || `Sync: ${activeVaultCode}`;
+            if (!dot) return;
+            if (state === 'connected') {
+                dot.className = 'w-2 h-2 rounded-full bg-lagoon';
+            } else if (state === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-moon animate-ping';
+            } else if (state === 'local') {
+                dot.className = 'w-2 h-2 rounded-full bg-spectral';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-crimson';
+            }
+        }
+
+        async function initCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncStatusUI('local', 'Lokal gespeichert');
+                    renderApp();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                updateSyncStatusUI('syncing', 'Verbinde...');
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    if (user) {
+                        subscribeToVault(activeVaultCode);
+                    }
+                });
+            } catch (err) {
+                console.error('Cloud-Sync Initialisierungsfehler:', err);
+                updateSyncStatusUI('local', 'Lokal gespeichert');
+                renderApp();
+            }
+        }
+
+        function subscribeToVault(vaultCode) {
+            if (!db || !currentUser) return;
+            activeVaultCode = sanitizeVaultCode(vaultCode);
+            try {
+                window.history.replaceState(null, '', `#vault=${encodeURIComponent(activeVaultCode)}`);
+            } catch (e) {}
+
+            if (unsubscribeVault) {
+                unsubscribeVault();
+                unsubscribeVault = null;
+            }
+
+            updateSyncStatusUI('syncing', `Sync: ${activeVaultCode}`);
+            const vaultDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'glp_vaults', activeVaultCode);
+
+            unsubscribeVault = onSnapshot(vaultDocRef, (snap) => {
+                isApplyingRemoteUpdate = true;
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (Array.isArray(data.expenses)) {
+                        expenses = data.expenses;
+                    }
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        categories = data.categories;
+                    }
+                    if (data.currencySettings && typeof data.currencySettings === 'object') {
+                        currencySettings = {
+                            ...currencySettings,
+                            ...data.currencySettings
+                        };
+                        updateCurrencyUI();
+                    }
+                    saveStateToLocalBrowser();
+                } else if (expenses.length > 0) {
+                    isApplyingRemoteUpdate = false;
+                    pushVaultStateToCloud();
+                    return;
+                }
+                updateSyncStatusUI('connected', `Live · ${activeVaultCode}`);
+                renderApp();
+                isApplyingRemoteUpdate = false;
+            }, (error) => {
+                console.error('Firestore Snapshot Fehler:', error);
+                updateSyncStatusUI('local', 'Lokal gespeichert');
+            });
+        }
+
+        async function pushVaultStateToCloud() {
+            saveStateToLocalBrowser();
+            if (isApplyingRemoteUpdate) return;
+            if (!db || !currentUser) return;
+            try {
+                updateSyncStatusUI('syncing', 'Speichere...');
+                const vaultDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'glp_vaults', activeVaultCode);
+                await setDoc(vaultDocRef, {
+                    vaultCode: activeVaultCode,
+                    updatedAt: new Date().toISOString(),
+                    expenses: JSON.parse(JSON.stringify(expenses)),
+                    categories: JSON.parse(JSON.stringify(categories)),
+                    currencySettings: JSON.parse(JSON.stringify(currencySettings))
+                }, { merge: true });
+                updateSyncStatusUI('connected', `Live · ${activeVaultCode}`);
+            } catch (err) {
+                console.error('Fehler beim Synchronisieren in die Cloud:', err);
+                updateSyncStatusUI('local', 'Lokal gespeichert');
+            }
+        }
+
+        function openCloudSyncModal() {
+            const shareUrl = `${window.location.origin}${window.location.pathname}#vault=${encodeURIComponent(activeVaultCode)}`;
+            const html = `
+                <div class="space-y-4 text-xs text-moonlight/80">
+                    <div class="bg-vault rounded-2xl p-3.5 border border-lagoon/30 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-lagoon flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-lagoon"></span> Echtzeit-Synchronisation aktiv
+                            </span>
+                            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-abyss border border-moonlight/15 text-moon">${escapeHtml(activeVaultCode)}</span>
+                        </div>
+                        <p class="text-[11px] text-moonlight/65 leading-relaxed">
+                            Gib auf deinem <strong>MacBook, PC und Handy</strong> denselben Tresor-Code ein – alle Buchungen, Marge-Berechnungen und Kategorien sind sofort auf allen Geräten identisch.
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Tresor-Sync-Code wechseln / verbinden:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="modal-vault-code-input" value="${escapeHtml(activeVaultCode)}" placeholder="z.B. GLP-VAULT-777"
+                                class="flex-1 bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 font-mono text-xs font-bold uppercase text-moonlight focus:border-moon focus:outline-none">
+                            <button type="button" onclick="applyNewVaultCode()"
+                                class="px-4 py-2.5 rounded-2xl bg-moon text-abyss font-bold text-xs hover:brightness-110">
+                                Verbinden
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-moonlight/70 mb-1">Direkt-Link für dein anderes Gerät:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="modal-vault-share-url" readonly value="${escapeHtml(shareUrl)}"
+                                class="flex-1 bg-abyss/80 border border-moonlight/15 rounded-xl px-3 py-2 font-mono text-[10px] text-moonlight/75">
+                            <button type="button" onclick="copyVaultShareUrl()"
+                                class="px-3.5 py-2 rounded-xl bg-vault hover:bg-mist border border-moonlight/15 text-moonlight font-bold text-[11px]">
+                                Kopieren
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openCustomModal('Geräte-Synchronisation // GLP', html);
+        }
+
+        function applyNewVaultCode() {
+            const input = document.getElementById('modal-vault-code-input');
+            if (!input) return;
+            const newCode = sanitizeVaultCode(input.value);
+            closeCustomModal();
+            subscribeToVault(newCode);
+            showToast(`Verbunden mit Tresor: ${newCode}`);
+        }
+
+        function copyVaultShareUrl() {
+            const input = document.getElementById('modal-vault-share-url');
+            if (!input) return;
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Sync-Link in die Zwischenablage kopiert!');
+            } catch (e) {
+                showToast('Bitte Link manuell kopieren.');
+            }
+        }
+
+        // =========================================================================
+        // 2. EASTER EGGS (GLP-SIEGEL, ORAKEL, KONAMI & PARTIKEL)
+        // =========================================================================
+        let sigilClickCount = 0;
+        let sigilResetTimer = null;
+        let oracleActive = false;
+
+        function handleSigilClick() {
+            sigilClickCount++;
+            clearTimeout(sigilResetTimer);
+            sigilResetTimer = setTimeout(() => { sigilClickCount = 0; }, 2200);
+
+            if (sigilClickCount === 3) {
+                showToast('☽ Das Siegel erwacht... (noch 4× klicken)');
+            } else if (sigilClickCount >= 7) {
+                sigilClickCount = 0;
+                toggleAbyssalOracleMode();
+            }
+        }
+
+        function toggleAbyssalOracleMode() {
+            oracleActive = !oracleActive;
+            document.body.classList.toggle('oracle-mode', oracleActive);
+            const canvas = document.getElementById('lagoon-particles');
+            const dot = document.getElementById('sigil-dot');
+            const subtitle = document.getElementById('brand-subtitle');
+
+            if (oracleActive) {
+                if (canvas) canvas.classList.remove('opacity-0');
+                if (dot) dot.classList.remove('hidden');
+                if (subtitle) subtitle.textContent = '✦ Abyssal Oracle aktiv · Die Tiefe sieht jede Marge ✦';
+                startLagoonParticles();
+                showToast('✦ Geheimmodus freigeschaltet: Abyssal Lagoon Oracle!');
+            } else {
+                if (canvas) canvas.classList.add('opacity-0');
+                if (dot) dot.classList.add('hidden');
+                if (subtitle) subtitle.textContent = 'Nocturne Vault · Memberships, Listed Tickets & Gesamtbilanz';
+                showToast('☽ Der Nebel legt sich wieder über die Lagune.');
+            }
+        }
+
+        function handleSearchInput() {
+            const val = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            if (val === 'oracle' || val === 'lagoon') {
+                if (!oracleActive) toggleAbyssalOracleMode();
+            } else if (val === 'matrix') {
+                document.body.classList.toggle('matrix-mode');
+                showToast('◈ Spektral-Frequenz verschoben.');
+            } else if (val === '42') {
+                openSecretOracleModal();
+            }
+            renderApp();
+        }
+
+        function triggerBalanceProphecy() {
+            const prophecies = [
+                '„Wer Tickets im Schatten listet, erntet Gold im Mondlicht.“',
+                '„Ein weiser Händler zählt nicht nur den Verkauf, sondern kennt seinen EK im Schlaf.“',
+                '„Die Lagune flüstert: Dein nächster Sold-Drop bringt grüne Zahlen.“',
+                '„Zwischen Pfund und Euro liegt der verborgene Pfad der Arbitrage.“'
+            ];
+            const pick = prophecies[Math.floor(Math.random() * prophecies.length)];
+            showToast(`☽ Orakel: ${pick}`);
+        }
+
+        function openSecretOracleModal() {
+            const totalTickets = expenses.reduce((sum, e) => sum + (Math.max(1, Number(e.quantity) || 1)), 0);
+            const html = `
+                <div class="space-y-4 text-xs text-moonlight/80 leading-relaxed">
+                    <div class="p-4 rounded-2xl mystic-shimmer border border-moon/30 text-center space-y-2">
+                        <div class="font-mystic text-moon text-sm tracking-widest uppercase">Das Orakel von Goon Lagoon</div>
+                        <p class="italic text-moonlight/90">„Du hast das verborgene Siegel berührt. Im Tresor ruhen aktuell <strong>${expenses.length}</strong> Buchungen mit insgesamt <strong>${totalTickets}</strong> Einheiten.“</p>
+                    </div>
+                    <div class="bg-abyss/80 rounded-2xl p-3.5 border border-moonlight/10 space-y-1.5 text-[11px]">
+                        <div class="font-bold text-moon">Entdeckte & versteckte Geheimnisse:</div>
+                        <div>• <strong>7× Klick</strong> auf das <span class="font-mono text-moon">GLP</span>-Logo oben links → Glühwürmchen-Modus</div>
+                        <div>• Suchbegriff <span class="font-mono text-spectral">matrix</span> oder <span class="font-mono text-spectral">oracle</span> im Suchfeld</div>
+                        <div>• <strong>Doppelklick</strong> auf die Karte <em>Gesamtbilanz</em> → Händler-Prophezeiung</div>
+                        <div>• <strong>Konami-Code</strong> (<span class="font-mono">↑↑↓↓←→←→BA</span>) auf der Tastatur</div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="closeCustomModal()" class="px-5 py-2 rounded-full bg-moon text-abyss font-bold text-xs">Zurück in den Tresor</button>
+                    </div>
+                </div>
+            `;
+            openCustomModal('Geheimes Archiv // GLP', html);
+        }
+
+        // Konami-Code Listener
+        const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        let konamiIndex = 0;
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+            if (key === konamiSequence[konamiIndex]) {
+                konamiIndex++;
+                if (konamiIndex === konamiSequence.length) {
+                    konamiIndex = 0;
+                    if (!oracleActive) toggleAbyssalOracleMode();
+                    openSecretOracleModal();
+                }
+            } else {
+                konamiIndex = 0;
+            }
+        });
+
+        let particlesStarted = false;
+        function startLagoonParticles() {
+            if (particlesStarted) return;
+            particlesStarted = true;
+            const canvas = document.getElementById('lagoon-particles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let w = canvas.width = window.innerWidth;
+            let h = canvas.height = window.innerHeight;
+            window.addEventListener('resize', () => {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            });
+
+            const dots = Array.from({ length: 34 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 2.2 + 0.8,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: -Math.random() * 0.5 - 0.15,
+                color: Math.random() > 0.4 ? 'rgba(226, 184, 87, 0.55)' : 'rgba(16, 185, 129, 0.55)'
+            }));
+
+            function step() {
+                ctx.clearRect(0, 0, w, h);
+                if (oracleActive) {
+                    dots.forEach(d => {
+                        d.x += d.vx;
+                        d.y += d.vy;
+                        if (d.y < -10) { d.y = h + 10; d.x = Math.random() * w; }
+                        if (d.x < -10) d.x = w + 10;
+                        if (d.x > w + 10) d.x = -10;
+                        ctx.beginPath();
+                        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+                        ctx.fillStyle = d.color;
+                        ctx.fill();
+                    });
+                }
+                requestAnimationFrame(step);
+            }
+            step();
+        }
+
+        // =========================================================================
+        // 3. WÄHRUNGS- & LIVE-WECHSELKURS-LOGIK
+        // =========================================================================
+        function loadCurrencySettings() {
+            updateCurrencyUI();
+        }
+
+        function saveCurrencySettings() {
+            pushVaultStateToCloud();
+        }
+
+        function setActiveCurrency(curr) {
+            currencySettings.active = (curr === 'GBP') ? 'GBP' : 'EUR';
+            saveCurrencySettings();
+            updateCurrencyUI();
+            renderApp();
+        }
+
+        function updateCurrencyUI() {
+            const isEur = currencySettings.active === 'EUR';
+            const btnEur = document.getElementById('curr-btn-EUR');
+            const btnGbp = document.getElementById('curr-btn-GBP');
+
+            if (btnEur && btnGbp) {
+                btnEur.className = isEur
+                    ? 'px-2.5 py-1.5 text-xs font-mono font-bold rounded-full bg-moon text-abyss transition-all'
+                    : 'px-2.5 py-1.5 text-xs font-mono font-bold rounded-full text-moonlight/65 hover:text-moonlight transition-all';
+                btnGbp.className = !isEur
+                    ? 'px-2.5 py-1.5 text-xs font-mono font-bold rounded-full bg-moon text-abyss transition-all'
+                    : 'px-2.5 py-1.5 text-xs font-mono font-bold rounded-full text-moonlight/65 hover:text-moonlight transition-all';
+            }
+
+            const rateEl = document.getElementById('header-fx-rate');
+            if (rateEl) {
+                const rateFormatted = Number(currencySettings.eurToGbp || 0.85).toFixed(2).replace('.', ',');
+                rateEl.textContent = `1€=${rateFormatted}£`;
+            }
+
+            const dotEl = document.getElementById('header-fx-dot');
+            if (dotEl) {
+                dotEl.className = currencySettings.isLive
+                    ? 'w-1.5 h-1.5 rounded-full bg-lagoon'
+                    : 'w-1.5 h-1.5 rounded-full bg-moon';
+            }
+        }
+
+        async function fetchLiveExchangeRate(showSuccessToast = false) {
+            try {
+                const response = await fetch('https://api.frankfurter.app/latest?from=EUR&to=GBP');
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                if (data && data.rates && Number(data.rates.GBP) > 0) {
+                    currencySettings.eurToGbp = Number(data.rates.GBP);
+                    currencySettings.lastUpdated = data.date || new Date().toISOString().split('T')[0];
+                    currencySettings.isLive = true;
+                    saveCurrencySettings();
+                    updateCurrencyUI();
+                    renderApp();
+                    if (showSuccessToast) {
+                        showToast(`Live-Kurs aktualisiert: 1 € = ${currencySettings.eurToGbp.toFixed(4).replace('.', ',')} £`);
+                    }
+                }
+            } catch (err) {
+                currencySettings.isLive = false;
+                updateCurrencyUI();
+                if (showSuccessToast) {
+                    showToast('Offline: Gespeicherter Wechselkurs wird verwendet.');
+                }
+            }
+        }
+
+        function getCurrencySymbol(curr = currencySettings.active) {
+            return curr === 'GBP' ? '£' : '€';
+        }
+
+        function convertFromEur(amountInEur, targetCurr = currencySettings.active) {
+            const val = Number(amountInEur) || 0;
+            const rate = Number(currencySettings.eurToGbp) || 0.85;
+            return targetCurr === 'GBP' ? val * rate : val;
+        }
+
+        function convertToEur(amountInSource, sourceCurr = 'EUR') {
+            const val = Number(amountInSource) || 0;
+            const rate = Number(currencySettings.eurToGbp) || 0.85;
+            return sourceCurr === 'GBP' ? (val / rate) : val;
+        }
+
+        function formatMoney(amountInEur, targetCurr = currencySettings.active) {
+            const converted = convertFromEur(amountInEur, targetCurr);
+            const sym = getCurrencySymbol(targetCurr);
+            return `${converted.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sym}`;
+        }
+
+        function formatRawCurrency(amount, curr = 'EUR') {
+            const val = Number(amount) || 0;
+            const sym = getCurrencySymbol(curr);
+            return `${val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sym}`;
+        }
+
+        function parseGermanNumber(str) {
+            if (typeof str === 'number') return isNaN(str) ? 0 : str;
+            if (!str) return 0;
+            const cleaned = String(str).trim().replace(/\s/g, '').replace(/\./g, '').replace(',', '.');
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function formatInputNumber(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // =========================================================================
+        // 4. PERSISTENZ & KATEGORIEN (CLOUD-SYNC)
+        // =========================================================================
+        function loadExpensesFromStorage() {
+            // Wird live über subscribeToVault() synchronisiert
+        }
+
+        function saveExpensesToStorage() {
+            pushVaultStateToCloud();
+        }
+
+        function loadCategoriesFromStorage() {
+            // Wird live über subscribeToVault() synchronisiert
+        }
+
+        function saveCategoriesToStorage() {
+            pushVaultStateToCloud();
+        }
+
+        function isListedCategory(catName) {
+            if (!catName) return false;
+            return catName.toLowerCase().includes('listed');
+        }
+
+        function isSoldCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('sold') || low.includes('verkauft');
+        }
+
+        function isTicketExpenseCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low === 'ausgaben von tickets' || low.includes('ticket-ek');
+        }
+
+        function populateCategoryDropdowns() {
+            const filterSelect = document.getElementById('filter-category');
+            const formSelect = document.getElementById('exp-category');
+            const currentFilter = filterSelect ? filterSelect.value : 'ALL';
+            const currentFormVal = formSelect ? formSelect.value : '';
+
+            if (filterSelect) {
+                filterSelect.innerHTML = '<option value="ALL">Alle Kategorien</option>';
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.name;
+                    if (isSoldCategory(cat.name)) {
+                        const soldMarginSum = expenses
+                            .filter(e => isSoldCategory(e.category))
+                            .reduce((acc, e) => acc + ((Number(e.grossAmount) || 0) - (Number(e.costBasis) || 0)), 0);
+                        const sign = soldMarginSum >= 0 ? '+' : '';
+                        opt.textContent = `${cat.name} (Marge: ${sign}${formatMoney(soldMarginSum)})`;
+                    } else {
+                        opt.textContent = cat.name;
+                    }
+                    filterSelect.appendChild(opt);
+                });
+                if ([...filterSelect.options].some(o => o.value === currentFilter)) {
+                    filterSelect.value = currentFilter;
+                }
+            }
+
+            if (formSelect) {
+                formSelect.innerHTML = '';
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.name;
+                    opt.textContent = cat.code ? `${cat.name} [${cat.code}]` : cat.name;
+                    formSelect.appendChild(opt);
+                });
+                if ([...formSelect.options].some(o => o.value === currentFormVal)) {
+                    formSelect.value = currentFormVal;
+                }
+            }
+        }
+
+        function populateMonthFilter() {
+            const monthSelect = document.getElementById('filter-month');
+            if (!monthSelect) return;
+            const currentVal = monthSelect.value;
+
+            const monthSet = new Set();
+            expenses.forEach(item => {
+                if (item.date && item.date.length >= 7) {
+                    monthSet.add(item.date.substring(0, 7));
+                }
+            });
+
+            const sortedMonths = Array.from(monthSet).sort().reverse();
+            monthSelect.innerHTML = '<option value="ALL">Alle Zeiträume</option>';
+
+            const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+            sortedMonths.forEach(ym => {
+                const [y, m] = ym.split('-');
+                const mIdx = parseInt(m, 10) - 1;
+                const label = `${monthNames[mIdx] || m} ${y}`;
+                const opt = document.createElement('option');
+                opt.value = ym;
+                opt.textContent = label;
+                monthSelect.appendChild(opt);
+            });
+
+            if ([...monthSelect.options].some(o => o.value === currentVal)) {
+                monthSelect.value = currentVal;
+            }
+        }
+
+        // =========================================================================
+        // 5. FILTER, KPI-BERECHNUNG & RENDERING
+        // =========================================================================
+        function getFilteredExpenses() {
+            const monthFilter = document.getElementById('filter-month')?.value || 'ALL';
+            const catFilter = document.getElementById('filter-category')?.value || 'ALL';
+            const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+            // Easter-Egg Keywords nicht als Suchfilter-Blockade behandeln
+            const isSecretWord = ['oracle', 'lagoon', 'matrix', '42'].includes(searchQuery);
+
+            return expenses.filter(item => {
+                if (monthFilter !== 'ALL' && (!item.date || !item.date.startsWith(monthFilter))) {
+                    return false;
+                }
+                if (catFilter !== 'ALL') {
+                    if (isSoldCategory(catFilter)) {
+                        if (!isSoldCategory(item.category)) return false;
+                    } else if (item.category !== catFilter) {
+                        return false;
+                    }
+                }
+                if (filterMissingOnly && item.hasReceipt) {
+                    return false;
+                }
+                if (searchQuery && !isSecretWord) {
+                    const hay = `${item.vendor || ''} ${item.description || ''} ${item.category || ''} ${item.paymentMethod || ''}`.toLowerCase();
+                    if (!hay.includes(searchQuery)) return false;
+                }
+                return true;
+            }).sort((a, b) => {
+                const dir = sortConfig.direction === 'asc' ? 1 : -1;
+                if (sortConfig.key === 'grossAmount') {
+                    return ((Number(a.grossAmount) || 0) - (Number(b.grossAmount) || 0)) * dir;
+                }
+                return String(a.date || '').localeCompare(String(b.date || '')) * dir;
+            });
+        }
+
+        function renderKPIs(filteredExpenses) {
+            let memExpenses = 0;
+            let ticketEkTotal = 0;
+
+            let listedTotalVk = 0;
+            let listedTotalEk = 0;
+            let listedTicketCount = 0;
+            let listedPotentialMargin = 0;
+
+            let soldRevenue = 0;
+            let soldMarginTotal = 0;
+            let soldCostTotal = 0;
+
+            filteredExpenses.forEach(item => {
+                const qty = Math.max(1, Number(item.quantity) || 1);
+                const gross = Number(item.grossAmount) || 0;
+                const cost = Number(item.costBasis) || 0;
+
+                if (isListedCategory(item.category)) {
+                    listedTotalVk += gross;
+                    listedTotalEk += cost;
+                    ticketEkTotal += cost;
+                    listedTicketCount += qty;
+                    listedPotentialMargin += (gross - cost);
+                } else if (isSoldCategory(item.category)) {
+                    soldRevenue += gross;
+                    ticketEkTotal += cost;
+                    soldCostTotal += cost;
+                    soldMarginTotal += (gross - cost);
+                } else if (isTicketExpenseCategory(item.category)) {
+                    ticketEkTotal += gross;
+                } else {
+                    memExpenses += gross;
+                }
+            });
+
+            const totalExpenses = memExpenses + ticketEkTotal;
+            const overallBalance = soldRevenue - totalExpenses;
+
+            // KPI 1: Ausgaben (Memberships + Ticket-EK aus Listed & Sold)
+            document.getElementById('kpi-expenses-total').textContent = formatMoney(totalExpenses);
+            document.getElementById('kpi-expenses-mem').textContent = formatMoney(memExpenses);
+            document.getElementById('kpi-expenses-ticket-ek').textContent = formatMoney(ticketEkTotal);
+
+            // KPI 2: Listed Tickets (inkl. Ticket-EK Anzeige)
+            document.getElementById('kpi-listed-total').textContent = formatMoney(listedTotalVk);
+            document.getElementById('kpi-listed-count').textContent = `${listedTicketCount} Tickets (EK: ${formatMoney(listedTotalEk)})`;
+            const potSign = listedPotentialMargin >= 0 ? '+' : '';
+            document.getElementById('kpi-listed-potential').textContent = `Pot.: ${potSign}${formatMoney(listedPotentialMargin)}`;
+
+            // KPI 3: Sold Tickets & Ticket-Gewinnmarge
+            document.getElementById('kpi-sold-revenue').textContent = formatMoney(soldRevenue);
+            const marginSign = soldMarginTotal >= 0 ? '+' : '';
+            const marginEl = document.getElementById('kpi-sold-margin');
+            marginEl.textContent = `${marginSign}${formatMoney(soldMarginTotal)}`;
+            marginEl.className = soldMarginTotal >= 0 ? 'font-mono text-lagoon' : 'font-mono text-crimson';
+
+            const marginPct = soldCostTotal > 0 ? ((soldMarginTotal / soldCostTotal) * 100) : 0;
+            const pctBadge = document.getElementById('kpi-sold-pct');
+            pctBadge.textContent = `${marginSign}${marginPct.toFixed(1).replace('.', ',')} %`;
+            pctBadge.className = soldMarginTotal >= 0
+                ? 'font-mono font-bold px-2 py-0.5 rounded-full bg-lagoon/15 text-lagoon'
+                : 'font-mono font-bold px-2 py-0.5 rounded-full bg-crimson/15 text-crimson';
+
+            // KPI 4: Gesamtbilanz (Overall Plus / Minus)
+            const balEl = document.getElementById('kpi-overall-balance');
+            const balBadge = document.getElementById('kpi-balance-badge');
+            const balCard = document.getElementById('kpi-balance-card');
+            const balIcon = document.getElementById('kpi-balance-icon');
+
+            const balSign = overallBalance > 0 ? '+' : '';
+            balEl.textContent = `${balSign}${formatMoney(overallBalance)}`;
+
+            if (overallBalance > 0.005) {
+                balEl.className = 'font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-lagoon mb-2';
+                balBadge.textContent = 'Im Plus';
+                balBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-lagoon/15 text-lagoon border border-lagoon/30';
+                balCard.className = 'glass-panel rounded-3xl p-6 border-2 border-lagoon/40 shadow-glowLagoon relative overflow-hidden cursor-pointer select-none transition-all';
+                balIcon.className = 'w-9 h-9 rounded-2xl bg-lagoon/15 border border-lagoon/30 flex items-center justify-center text-lagoon';
+            } else if (overallBalance < -0.005) {
+                balEl.className = 'font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-crimson mb-2';
+                balBadge.textContent = 'Im Minus';
+                balBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-crimson/15 text-crimson border border-crimson/30';
+                balCard.className = 'glass-panel rounded-3xl p-6 border-2 border-crimson/40 shadow-card relative overflow-hidden cursor-pointer select-none transition-all';
+                balIcon.className = 'w-9 h-9 rounded-2xl bg-crimson/15 border border-crimson/30 flex items-center justify-center text-crimson';
+            } else {
+                balEl.className = 'font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2';
+                balBadge.textContent = 'Ausgeglichen';
+                balBadge.className = 'font-bold px-2.5 py-0.5 rounded-full bg-mist text-moonlight/80';
+                balCard.className = 'glass-panel rounded-3xl p-6 border-2 border-moonlight/15 shadow-card relative overflow-hidden cursor-pointer select-none transition-all';
+                balIcon.className = 'w-9 h-9 rounded-2xl bg-moonlight/10 flex items-center justify-center text-moonlight';
+            }
+        }
+
+        function renderListedPipelineBar() {
+            const bar = document.getElementById('listed-pipeline-bar');
+            const pillsContainer = document.getElementById('listed-quick-pills');
+            if (!bar || !pillsContainer) return;
+
+            const activeListed = expenses.filter(e => isListedCategory(e.category));
+            if (activeListed.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            bar.classList.remove('hidden');
+            pillsContainer.innerHTML = '';
+
+            activeListed.forEach(item => {
+                const qty = Math.max(1, Number(item.quantity) || 1);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => openExpenseDrawerForSoldFromListed(item.id);
+                btn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-full bg-abyss/90 border border-spectral/30 hover:border-lagoon hover:bg-lagoon/10 text-xs font-bold text-moonlight shadow-xs transition-all';
+                btn.innerHTML = `
+                    <span class="px-1.5 py-0.5 rounded-full bg-spectral/20 text-spectral font-mono text-[10px]">${qty}×</span>
+                    <span class="truncate max-w-[180px]">${escapeHtml(item.description || item.vendor)}</span>
+                    <span class="font-mono text-moonlight/65">${formatMoney(item.grossAmount)}</span>
+                    <span class="text-lagoon font-bold flex items-center gap-0.5">→ Sold</span>
+                `;
+                pillsContainer.appendChild(btn);
+            });
+        }
+
+        function renderLedgerTable(filteredExpenses) {
+            const tbody = document.getElementById('ledger-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const footerSummary = document.getElementById('table-footer-summary');
+            const subtitle = document.getElementById('table-subtitle');
+
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            subtitle.textContent = `${filteredExpenses.length} ${filteredExpenses.length === 1 ? 'Eintrag' : 'Einträge'} im ausgewählten Zeitraum`;
+
+            const missingCount = expenses.filter(e => !e.hasReceipt).length;
+            const missingBadge = document.getElementById('missing-count-badge');
+            if (missingBadge) missingBadge.textContent = missingCount;
+
+            if (filteredExpenses.length === 0) {
+                emptyState.classList.remove('hidden');
+                footerSummary.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            footerSummary.classList.remove('hidden');
+
+            let totalGross = 0;
+            let totalSoldMargin = 0;
+            let hasAnySold = false;
+
+            filteredExpenses.forEach(item => {
+                const qty = Math.max(1, Number(item.quantity) || 1);
+                const gross = Number(item.grossAmount) || 0;
+                const cost = Number(item.costBasis) || 0;
+                const isListed = isListedCategory(item.category);
+                const isSold = isSoldCategory(item.category);
+
+                totalGross += gross;
+                if (isSold) {
+                    hasAnySold = true;
+                    totalSoldMargin += (gross - cost);
+                }
+
+                const catObj = categories.find(c => c.name === item.category) || { color: '#E2B857', code: '' };
+                const unitGross = gross / qty;
+                const dateFormatted = formatDateGerman(item.date);
+
+                // Gewinnmarge Badge direkt hinter Sold Tickets (und Potenzial bei Listed)
+                let marginBadgeHtml = '';
+                if (isSold) {
+                    const margin = gross - cost;
+                    const marginPct = cost > 0 ? ((margin / cost) * 100) : 0;
+                    const sign = margin >= 0 ? '+' : '';
+                    const badgeColor = margin >= 0
+                        ? 'bg-lagoon/15 text-lagoon border-lagoon/30'
+                        : 'bg-crimson/15 text-crimson border-crimson/30';
+                    marginBadgeHtml = `
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border font-mono text-[11px] font-bold ${badgeColor}" title="Gewinnmarge (VK − EK)">
+                            Marge: ${sign}${formatMoney(margin)} (${sign}${marginPct.toFixed(0)}%)
+                        </span>
+                    `;
+                } else if (isListed && cost > 0) {
+                    const pot = gross - cost;
+                    const sign = pot >= 0 ? '+' : '';
+                    marginBadgeHtml = `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-spectral/15 text-spectral border border-spectral/25 font-mono text-[10px] font-semibold" title="Einkaufspreis (EK) & potenzielle Marge">
+                            EK: ${formatMoney(cost)} · Pot.: ${sign}${formatMoney(pot)}
+                        </span>
+                    `;
+                }
+
+                // Originalwährungs-Hinweis falls in GBP erfasst
+                const origCurrBadge = item.entryCurrency === 'GBP'
+                    ? `<span class="inline-block px-1.5 py-0.2 rounded bg-moon/20 border border-moon/35 text-moon font-mono text-[10px] font-bold ml-1" title="Ursprünglich in Britischen Pfund (£) erfasst">£ GBP</span>`
+                    : '';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-vault/60 transition-colors group';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 sm:px-6 font-mono text-xs font-semibold text-moonlight/65 whitespace-nowrap">
+                        ${dateFormatted}
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="font-bold text-xs sm:text-sm text-moonlight flex flex-wrap items-center gap-1.5">
+                            <span>${escapeHtml(item.description || 'Ohne Beschreibung')}</span>
+                            ${qty > 1 ? `<span class="px-2 py-0.5 rounded-full bg-mist text-moonlight font-mono text-[10px] font-bold">${qty}× (${formatMoney(unitGross)}/Stk.)</span>` : ''}
+                            ${origCurrBadge}
+                        </div>
+                        <div class="text-[11px] text-moonlight/50 mt-0.5">
+                            ${escapeHtml(item.vendor || '—')} · ${escapeHtml(item.paymentMethod || '')}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="quickFilterByCategory('${escapeJs(item.category)}')"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all hover:brightness-110"
+                                style="background-color: ${catObj.color}20; color: ${catObj.color}; border-color: ${catObj.color}45;">
+                                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${catObj.color};"></span>
+                                <span>${escapeHtml(item.category)}</span>
+                            </button>
+                            ${marginBadgeHtml}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div class="font-mono text-xs sm:text-sm font-bold font-tabular ${isSold ? 'text-lagoon' : 'text-moonlight'}">
+                            ${isSold ? '+' : ''}${formatMoney(gross)}
+                        </div>
+                        ${(isListed || isSold) && cost > 0 ? `<div class="font-mono text-[10px] text-moonlight/50">EK: ${formatMoney(cost)}</div>` : `<div class="font-mono text-[10px] text-moonlight/45">Netto: ${formatMoney(item.netAmount)}</div>`}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button type="button" onclick="toggleReceiptStatus('${item.id}')" title="Belegstatus umschalten"
+                            class="inline-flex items-center justify-center w-7 h-7 rounded-full transition-colors ${item.hasReceipt ? 'bg-lagoon/15 text-lagoon border border-lagoon/30' : 'bg-crimson/15 text-crimson border border-crimson/30'}">
+                            <i class="ph-bold ${item.hasReceipt ? 'ph-check' : 'ph-warning'} text-xs"></i>
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            ${isListed ? `
+                                <button type="button" onclick="openExpenseDrawerForSoldFromListed('${item.id}')" title="Als Sold Tickets verbuchen"
+                                    class="px-2.5 py-1.5 rounded-full bg-lagoon/15 border border-lagoon/35 hover:bg-lagoon text-lagoon hover:text-abyss text-[11px] font-bold transition-colors mr-1">
+                                    Sold →
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="openExpenseDrawer('${item.id}')" title="Bearbeiten"
+                                class="w-8 h-8 rounded-full hover:bg-mist text-moonlight/65 hover:text-moon inline-flex items-center justify-center transition-colors">
+                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                            </button>
+                            <button type="button" onclick="deleteExpense('${item.id}')" title="Löschen"
+                                class="w-8 h-8 rounded-full hover:bg-crimson/20 text-moonlight/65 hover:text-crimson inline-flex items-center justify-center transition-colors">
+                                <i class="ph-bold ph-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('footer-count').textContent = `${filteredExpenses.length} Buchungen`;
+            document.getElementById('footer-total-gross').textContent = formatMoney(totalGross);
+
+            const footerMarginWrapper = document.getElementById('footer-margin-wrapper');
+            if (hasAnySold) {
+                footerMarginWrapper.classList.remove('hidden');
+                const sign = totalSoldMargin >= 0 ? '+' : '';
+                const footerMarginEl = document.getElementById('footer-total-margin');
+                footerMarginEl.textContent = `${sign}${formatMoney(totalSoldMargin)}`;
+                footerMarginEl.className = totalSoldMargin >= 0 ? 'text-lagoon' : 'text-crimson';
+            } else {
+                footerMarginWrapper.classList.add('hidden');
+            }
+        }
+
+        function renderApp() {
+            populateCategoryDropdowns();
+            populateMonthFilter();
+            const filtered = getFilteredExpenses();
+            renderKPIs(filtered);
+            renderListedPipelineBar();
+            renderLedgerTable(filtered);
+        }
+
+        // =========================================================================
+        // 6. BUCHUNGS-DRAWER, NETTO/BRUTTO, WÄHRUNG PRO BUCHUNG & SOLD PICKER
+        // =========================================================================
+        function toggleFormCurrency() {
+            const current = document.getElementById('exp-entry-currency').value || 'EUR';
+            setFormCurrency(current === 'EUR' ? 'GBP' : 'EUR');
+        }
+
+        function setFormCurrency(curr) {
+            const validCurr = curr === 'GBP' ? 'GBP' : 'EUR';
+            document.getElementById('exp-entry-currency').value = validCurr;
+
+            const toggleLabel = document.getElementById('form-curr-toggle-label');
+            if (toggleLabel) {
+                toggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
+            }
+
+            const memToggleLabel = document.getElementById('mem-curr-toggle-label');
+            if (memToggleLabel) {
+                memToggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
+            }
+
+            const sym = getCurrencySymbol(validCurr);
+            document.querySelectorAll('.form-currency-symbol').forEach(el => {
+                el.textContent = sym;
+            });
+
+            updateTaxPreview();
+        }
+
+        function openExpenseDrawer(editId = null) {
+            populateCategoryDropdowns();
+            const form = document.getElementById('expense-form');
+            form.reset();
+
+            document.getElementById('exp-id').value = '';
+            document.getElementById('exp-source-listed-id').value = '';
+            document.getElementById('custom-vat-wrapper').classList.add('hidden');
+
+            if (editId) {
+                const item = expenses.find(e => e.id === editId);
+                if (!item) return;
+
+                document.getElementById('drawer-title').textContent = 'Buchung bearbeiten';
+                document.getElementById('exp-id').value = item.id;
+                document.getElementById('exp-category').value = item.category;
+                document.getElementById('exp-date').value = item.date;
+                document.getElementById('exp-quantity').value = Math.max(1, Number(item.quantity) || 1);
+                document.getElementById('exp-price-scope').value = 'total';
+                document.getElementById('exp-input-mode').value = 'gross';
+
+                const entryCurr = item.entryCurrency === 'GBP' ? 'GBP' : 'EUR';
+                const grossInEntryCurr = convertFromEur(item.grossAmount, entryCurr);
+                const costInEntryCurr = convertFromEur(item.costBasis || 0, entryCurr);
+
+                document.getElementById('exp-amount').value = formatInputNumber(grossInEntryCurr);
+                document.getElementById('exp-cost-basis').value = costInEntryCurr > 0 ? formatInputNumber(costInEntryCurr) : '';
+                document.getElementById('exp-sale-price').value = grossInEntryCurr > 0 ? formatInputNumber(grossInEntryCurr) : '';
+
+                const vatRate = Number(item.vatRate ?? 19);
+                if ([19, 7, 0].includes(vatRate)) {
+                    document.getElementById('exp-vat').value = String(vatRate);
+                } else {
+                    document.getElementById('exp-vat').value = 'custom';
+                    document.getElementById('custom-vat-wrapper').classList.remove('hidden');
+                    document.getElementById('exp-vat-custom').value = formatInputNumber(vatRate);
+                }
+
+                document.getElementById('exp-vendor').value = item.vendor || '';
+                document.getElementById('exp-payment').value = item.paymentMethod || 'Firmenkreditkarte';
+                document.getElementById('exp-desc').value = item.description || '';
+                document.getElementById('exp-receipt').checked = Boolean(item.hasReceipt);
+
+                setFormCurrency(entryCurr);
+            } else {
+                document.getElementById('drawer-title').textContent = 'Neue Buchung erfassen';
+                document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('exp-quantity').value = 1;
+                document.getElementById('exp-price-scope').value = 'total';
+                document.getElementById('exp-input-mode').value = 'gross';
+                document.getElementById('exp-vat').value = '19';
+                document.getElementById('exp-receipt').checked = true;
+                setFormCurrency(currencySettings.active);
+            }
+
+            handleCategoryChangeInForm();
+            updateTaxPreview();
+
+            document.getElementById('expense-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('expense-drawer').classList.remove('translate-x-full');
+        }
+
+        function openExpenseDrawerForSoldFromListed(listedId) {
+            const listedItem = expenses.find(e => e.id === listedId);
+            if (!listedItem) return;
+
+            openExpenseDrawer();
+            const soldCat = categories.find(c => isSoldCategory(c.name));
+            if (soldCat) {
+                document.getElementById('exp-category').value = soldCat.name;
+            }
+            handleCategoryChangeInForm();
+            selectListedTicketForSold(listedId);
+        }
+
+        function closeExpenseDrawer() {
+            document.getElementById('expense-drawer-backdrop').classList.add('hidden');
+            document.getElementById('expense-drawer').classList.add('translate-x-full');
+        }
+
+        function handleCategoryChangeInForm() {
+            const catVal = document.getElementById('exp-category').value;
+            const isListed = isListedCategory(catVal);
+            const isSold = isSoldCategory(catVal);
+
+            const marginBox = document.getElementById('ticket-margin-box');
+            const listedPicker = document.getElementById('listed-picker-box');
+
+            if (isListed || isSold) {
+                marginBox.classList.remove('hidden');
+            } else {
+                marginBox.classList.add('hidden');
+            }
+
+            if (isSold && !document.getElementById('exp-id').value) {
+                listedPicker.classList.remove('hidden');
+                renderListedPickerList();
+            } else {
+                listedPicker.classList.add('hidden');
+            }
+        }
+
+        function renderListedPickerList() {
+            const container = document.getElementById('listed-picker-list');
+            if (!container) return;
+
+            const activeListed = expenses.filter(e => isListedCategory(e.category));
+            if (activeListed.length === 0) {
+                container.innerHTML = '<div class="text-xs text-moonlight/55 italic">Aktuell keine aktiven Listed Tickets vorhanden.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            activeListed.forEach(item => {
+                const qty = Math.max(1, Number(item.quantity) || 1);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectListedTicketForSold(item.id);
+                btn.className = 'w-full text-left bg-abyss/90 hover:bg-lagoon/15 border border-moonlight/15 rounded-xl px-3 py-2 flex items-center justify-between gap-2 transition-colors';
+                btn.innerHTML = `
+                    <div class="truncate">
+                        <div class="text-xs font-bold text-moonlight truncate">${qty}× ${escapeHtml(item.description || item.vendor)}</div>
+                        <div class="text-[10px] text-moonlight/55">EK: ${formatMoney(item.costBasis || 0)} · Gelistet: ${formatMoney(item.grossAmount)}</div>
+                    </div>
+                    <span class="shrink-0 px-2.5 py-1 rounded-full bg-lagoon text-abyss text-[10px] font-bold">Übernehmen</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectListedTicketForSold(listedId) {
+            const item = expenses.find(e => e.id === listedId);
+            if (!item) return;
+
+            document.getElementById('exp-source-listed-id').value = item.id;
+            const entryCurr = item.entryCurrency === 'GBP' ? 'GBP' : 'EUR';
+            setFormCurrency(entryCurr);
+
+            const grossInEntry = convertFromEur(item.grossAmount, entryCurr);
+            const costInEntry = convertFromEur(item.costBasis || 0, entryCurr);
+
+            document.getElementById('exp-quantity').value = Math.max(1, Number(item.quantity) || 1);
+            document.getElementById('exp-price-scope').value = 'total';
+            document.getElementById('exp-input-mode').value = 'gross';
+            document.getElementById('exp-amount').value = formatInputNumber(grossInEntry);
+            document.getElementById('exp-sale-price').value = formatInputNumber(grossInEntry);
+            document.getElementById('exp-cost-basis').value = costInEntry > 0 ? formatInputNumber(costInEntry) : '';
+            document.getElementById('exp-vendor').value = item.vendor || '';
+            document.getElementById('exp-desc').value = item.description || '';
+            document.getElementById('exp-payment').value = item.paymentMethod || 'Stripe / Auszahlung';
+
+            updateTaxPreview();
+            showToast(`"${item.description}" übernommen!`);
+        }
+
+        function adjustQuantity(delta) {
+            const input = document.getElementById('exp-quantity');
+            const current = Math.max(1, parseInt(input.value, 10) || 1);
+            input.value = Math.max(1, current + delta);
+            updateTaxPreview();
+        }
+
+        function syncSalePriceWithMainAmount() {
+            const saleVal = document.getElementById('exp-sale-price').value;
+            document.getElementById('exp-amount').value = saleVal;
+            updateTaxPreview();
+        }
+
+        function handleVatChange() {
+            const vatSelect = document.getElementById('exp-vat').value;
+            const customWrapper = document.getElementById('custom-vat-wrapper');
+            if (vatSelect === 'custom') {
+                customWrapper.classList.remove('hidden');
+            } else {
+                customWrapper.classList.add('hidden');
+            }
+            updateTaxPreview();
+        }
+
+        function getActiveVatRate() {
+            const vatSelect = document.getElementById('exp-vat').value;
+            if (vatSelect === 'custom') {
+                return Math.max(0, parseGermanNumber(document.getElementById('exp-vat-custom').value));
+            }
+            return parseFloat(vatSelect) || 0;
+        }
+
+        function swapNetGrossMode() {
+            const modeSelect = document.getElementById('exp-input-mode');
+            const amountInput = document.getElementById('exp-amount');
+            const currentVal = parseGermanNumber(amountInput.value);
+            const vatRate = getActiveVatRate();
+            const factor = 1 + (vatRate / 100);
+
+            if (modeSelect.value === 'gross') {
+                const netVal = factor > 0 ? (currentVal / factor) : currentVal;
+                modeSelect.value = 'net';
+                if (currentVal > 0) amountInput.value = formatInputNumber(netVal);
+            } else {
+                const grossVal = currentVal * factor;
+                modeSelect.value = 'gross';
+                if (currentVal > 0) amountInput.value = formatInputNumber(grossVal);
+            }
+            updateTaxPreview();
+        }
+
+        function updateTaxPreview() {
+            const entryCurr = document.getElementById('exp-entry-currency').value || 'EUR';
+            const sym = getCurrencySymbol(entryCurr);
+
+            const qty = Math.max(1, parseInt(document.getElementById('exp-quantity').value, 10) || 1);
+            const scope = document.getElementById('exp-price-scope').value;
+            const mode = document.getElementById('exp-input-mode').value;
+            const vatRate = getActiveVatRate();
+            const factor = 1 + (vatRate / 100);
+
+            const labelEl = document.getElementById('exp-amount-label');
+            if (labelEl) {
+                labelEl.textContent = mode === 'gross'
+                    ? `Bruttobetrag (${sym}) *`
+                    : `Nettobetrag (${sym}) *`;
+            }
+
+            const rawInput = parseGermanNumber(document.getElementById('exp-amount').value);
+            const totalInput = scope === 'unit' ? (rawInput * qty) : rawInput;
+
+            let totalNet = 0;
+            let totalGross = 0;
+
+            if (mode === 'gross') {
+                totalGross = totalInput;
+                totalNet = factor > 0 ? (totalGross / factor) : totalGross;
+            } else {
+                totalNet = totalInput;
+                totalGross = totalNet * factor;
+            }
+
+            const totalVat = totalGross - totalNet;
+            const unitGross = totalGross / qty;
+
+            document.getElementById('preview-unit-price').textContent = `${qty} Stk. · ${formatRawCurrency(unitGross, entryCurr)} / Stk.`;
+            document.getElementById('preview-net').textContent = formatRawCurrency(totalNet, entryCurr);
+            document.getElementById('preview-vat-label').textContent = `MwSt. (${vatRate}%)`;
+            document.getElementById('preview-vat').textContent = formatRawCurrency(totalVat, entryCurr);
+            document.getElementById('preview-gross').textContent = formatRawCurrency(totalGross, entryCurr);
+
+            // Ticket-Gewinnmarge (VK - EK)
+            const saleField = document.getElementById('exp-sale-price');
+            if (document.activeElement !== saleField && totalGross > 0) {
+                saleField.value = formatInputNumber(scope === 'unit' ? (totalGross / qty) : totalGross);
+            }
+
+            const rawCost = parseGermanNumber(document.getElementById('exp-cost-basis').value);
+            const totalCost = scope === 'unit' ? (rawCost * qty) : rawCost;
+            const margin = totalGross - totalCost;
+            const marginPct = totalCost > 0 ? ((margin / totalCost) * 100) : 0;
+            const sign = margin >= 0 ? '+' : '';
+
+            const marginPreview = document.getElementById('preview-margin');
+            if (marginPreview) {
+                marginPreview.textContent = `${sign}${formatRawCurrency(margin, entryCurr)} (${sign}${marginPct.toFixed(1).replace('.', ',')} %)`;
+                marginPreview.className = margin >= 0 ? 'font-bold text-lagoon font-tabular' : 'font-bold text-crimson font-tabular';
+            }
+        }
+
+        function saveExpenseForm(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('exp-id').value;
+            const sourceListedId = document.getElementById('exp-source-listed-id').value;
+            const category = document.getElementById('exp-category').value;
+            const date = document.getElementById('exp-date').value;
+            const entryCurr = document.getElementById('exp-entry-currency').value === 'GBP' ? 'GBP' : 'EUR';
+
+            const qty = Math.max(1, parseInt(document.getElementById('exp-quantity').value, 10) || 1);
+            const scope = document.getElementById('exp-price-scope').value;
+            const mode = document.getElementById('exp-input-mode').value;
+            const vatRate = getActiveVatRate();
+            const factor = 1 + (vatRate / 100);
+
+            const rawInput = parseGermanNumber(document.getElementById('exp-amount').value);
+            const totalInput = scope === 'unit' ? (rawInput * qty) : rawInput;
+
+            let grossInEntryCurr = 0;
+            let netInEntryCurr = 0;
+
+            if (mode === 'gross') {
+                grossInEntryCurr = totalInput;
+                netInEntryCurr = factor > 0 ? (grossInEntryCurr / factor) : grossInEntryCurr;
+            } else {
+                netInEntryCurr = totalInput;
+                grossInEntryCurr = netInEntryCurr * factor;
+            }
+
+            const rawCost = parseGermanNumber(document.getElementById('exp-cost-basis').value);
+            const costInEntryCurr = scope === 'unit' ? (rawCost * qty) : rawCost;
+
+            const grossAmountEur = convertToEur(grossInEntryCurr, entryCurr);
+            const netAmountEur = convertToEur(netInEntryCurr, entryCurr);
+            const vatAmountEur = grossAmountEur - netAmountEur;
+            const costBasisEur = convertToEur(costInEntryCurr, entryCurr);
+
+            const vendor = document.getElementById('exp-vendor').value.trim();
+            const paymentMethod = document.getElementById('exp-payment').value;
+            const description = document.getElementById('exp-desc').value.trim();
+            const hasReceipt = document.getElementById('exp-receipt').checked;
+
+            const record = {
+                id: editId || ('exp-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6)),
+                category,
+                date,
+                quantity: qty,
+                grossAmount: grossAmountEur,
+                netAmount: netAmountEur,
+                vatAmount: vatAmountEur,
+                vatRate,
+                costBasis: costBasisEur,
+                entryCurrency: entryCurr,
+                vendor,
+                paymentMethod,
+                description,
+                hasReceipt
+            };
+
+            if (editId) {
+                const idx = expenses.findIndex(e => e.id === editId);
+                if (idx !== -1) expenses[idx] = record;
+                showToast('Buchung aktualisiert');
+            } else {
+                expenses.unshift(record);
+                if (sourceListedId && isSoldCategory(category)) {
+                    expenses = expenses.filter(e => e.id !== sourceListedId);
+                    showToast('Ticket als „Sold Tickets“ verbucht!');
+                    const marginEur = grossAmountEur - costBasisEur;
+                    triggerBookOfRaEffect('sold', marginEur, grossAmountEur, description);
+                } else if (isSoldCategory(category)) {
+                    showToast('Sale erfolgreich verbucht!');
+                    const marginEur = grossAmountEur - costBasisEur;
+                    triggerBookOfRaEffect('sold', marginEur, grossAmountEur, description);
+                } else if (isListedCategory(category)) {
+                    showToast('Ticket im Tresor gelistet!');
+                    triggerBookOfRaEffect('listed', grossAmountEur - costBasisEur, grossAmountEur, description);
+                } else {
+                    showToast('Ausgabe im Tresor verbucht');
+                    triggerBookOfRaEffect('expense', 0, grossAmountEur, description);
+                }
+            }
+
+            saveExpensesToStorage();
+            closeExpenseDrawer();
+            renderApp();
+        }
+
+        // =========================================================================
+        // 6B. BOOK OF RA & ISHOWSPEED AUSGABEN EFFEKTE + SYNTHESIZER-SOUND
+        // =========================================================================
+        let raOverlayTimer = null;
+
+        function playBookOfRaSound(type = 'sold') {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                if (type === 'expense') {
+                    // Dramatischer "Trying not to laugh" Bass-Drop / Wackel-Sound für Ausgaben
+                    const bassNotes = [196.00, 185.00, 174.61, 130.81];
+                    bassNotes.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        const startTime = now + idx * 0.14;
+                        const duration = 0.28;
+                        osc.frequency.setValueAtTime(freq, startTime);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 0.88, startTime + duration);
+                        gain.gain.setValueAtTime(0.001, startTime);
+                        gain.gain.exponentialRampToValueAtTime(0.08, startTime + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(startTime);
+                        osc.stop(startTime + duration + 0.02);
+                    });
+                    return;
+                }
+
+                // Mystische Phrygisch-Dominante / Ägyptische Tonleiter-Arpeggien
+                const notes = type === 'sold'
+                    ? [293.66, 311.13, 369.99, 392.00, 440.00, 587.33, 739.99, 880.00] // D-Phrygisch Dominant (Book of Ra Fanfare)
+                    : [293.66, 369.99, 440.00, 554.37, 587.33]; // Mystisches Relikt-Schimmern beim Listing
+
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type === 'sold' ? 'triangle' : 'sine';
+                    const startTime = now + idx * (type === 'sold' ? 0.085 : 0.095);
+                    const duration = type === 'sold' ? 0.42 : 0.35;
+
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.11, startTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration + 0.02);
+                });
+            } catch (e) {
+                // Audio optional falls Browser-Autoplay blockiert
+            }
+        }
+
+        function spawnEgyptianGlyphs(type = 'sold') {
+            let glyphs = ['📖', '🪙', '𓆣', '𓂀', '✨', '👑', '💰'];
+            if (type === 'listed') {
+                glyphs = ['📜', '𓋹', '🔮', '✨', '𓆣', '🗝️'];
+            } else if (type === 'expense') {
+                glyphs = ['💸', '🫣', '😬', '💀', '📉', '🔥'];
+            }
+
+            for (let i = 0; i < 18; i++) {
+                const el = document.createElement('div');
+                el.className = 'ra-glyph-particle text-xl sm:text-2xl select-none';
+                el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+                el.style.left = `${12 + Math.random() * 76}vw`;
+                el.style.top = `${45 + Math.random() * 35}vh`;
+                el.style.animationDelay = `${Math.random() * 0.45}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 2700);
+            }
+        }
+
+        function triggerBookOfRaEffect(type, marginEur, grossEur, titleText) {
+            const overlay = document.getElementById('book-of-ra-overlay');
+            const box = document.getElementById('ra-relic-box');
+            const sunburst = document.getElementById('ra-sunburst-bg');
+            const glyphHeader = document.getElementById('ra-glyph-header');
+            const iconEl = document.getElementById('ra-relic-icon');
+            const gifWrapper = document.getElementById('ra-gif-wrapper');
+            const subEl = document.getElementById('ra-relic-subtitle');
+            const titleEl = document.getElementById('ra-relic-title');
+            const valEl = document.getElementById('ra-relic-value');
+            const descEl = document.getElementById('ra-relic-desc');
+
+            if (!overlay || !box) return;
+
+            if (type === 'sold') {
+                const sign = marginEur >= 0 ? '+' : '';
+                box.className = 'book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-moon bg-gradient-to-b from-[#1E160A] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(226,184,87,0.55)] overflow-hidden';
+                if (sunburst) sunburst.style.background = 'repeating-conic-gradient(from 0deg, rgba(226,184,87,0.45) 0deg 10deg, transparent 10deg 20deg)';
+                if (glyphHeader) {
+                    glyphHeader.innerHTML = '<span>𓂀</span><span>𓆣</span><span>𓋹</span>';
+                    glyphHeader.className = 'flex items-center justify-center gap-2 text-moon/75 font-mystic text-xs tracking-[0.28em]';
+                }
+                iconEl.classList.remove('hidden');
+                if (gifWrapper) gifWrapper.classList.add('hidden');
+
+                iconEl.textContent = '📖';
+                iconEl.className = 'w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-moon via-amber-500 to-yellow-700 text-abyss flex items-center justify-center text-3xl shadow-[0_0_35px_rgba(226,184,87,0.75)] border border-amber-200/70';
+                subEl.textContent = 'BOOK OF RA // VOLLBILD SALE';
+                subEl.className = 'font-mystic text-[11px] uppercase tracking-[0.25em] text-moon/90';
+                titleEl.textContent = 'DAS BUCH ÖFFNET SICH!';
+                valEl.textContent = `VK: ${formatMoney(grossEur)} · Marge: ${sign}${formatMoney(marginEur)}`;
+                valEl.className = marginEur >= 0
+                    ? 'font-mono text-sm sm:text-base font-extrabold text-lagoon bg-abyss/90 border border-lagoon/40 rounded-2xl py-2 px-4 inline-block'
+                    : 'font-mono text-sm sm:text-base font-extrabold text-crimson bg-abyss/90 border border-crimson/40 rounded-2xl py-2 px-4 inline-block';
+                descEl.textContent = titleText ? `„${titleText}“ in Gold verwandelt` : 'Skarabäus-Gewinn im Tresor gesichert';
+            } else if (type === 'listed') {
+                box.className = 'book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-spectral bg-gradient-to-b from-[#0A1826] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(56,189,248,0.45)] overflow-hidden';
+                if (sunburst) sunburst.style.background = 'repeating-conic-gradient(from 0deg, rgba(56,189,248,0.35) 0deg 10deg, transparent 10deg 20deg)';
+                if (glyphHeader) {
+                    glyphHeader.innerHTML = '<span>𓂀</span><span>𓆣</span><span>𓋹</span>';
+                    glyphHeader.className = 'flex items-center justify-center gap-2 text-spectral/80 font-mystic text-xs tracking-[0.28em]';
+                }
+                iconEl.classList.remove('hidden');
+                if (gifWrapper) gifWrapper.classList.add('hidden');
+
+                iconEl.textContent = '𓆣';
+                iconEl.className = 'w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-spectral via-cyan-600 to-indigo-900 text-white flex items-center justify-center text-3xl shadow-[0_0_35px_rgba(56,189,248,0.65)] border border-sky-200/60';
+                subEl.textContent = 'TEMPEL DER LAGUNE // TICKET GELISTET';
+                subEl.className = 'font-mystic text-[11px] uppercase tracking-[0.25em] text-spectral';
+                titleEl.textContent = 'RELIKT IM TRESOR PLATZIERT';
+                valEl.textContent = `Listed: ${formatMoney(grossEur)}`;
+                valEl.className = 'font-mono text-sm sm:text-base font-extrabold text-spectral bg-abyss/90 border border-spectral/40 rounded-2xl py-2 px-4 inline-block';
+                descEl.textContent = titleText ? `„${titleText}“ wartet auf den großen Freispiel-Drop` : 'Bereit für den Verkauf';
+            } else {
+                // Ausgaben-Effekt mit IShowSpeed "Augen zukneifen / Trying not to laugh" GIF
+                box.className = 'book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-crimson bg-gradient-to-b from-[#240B14] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(244,63,94,0.55)] overflow-hidden';
+                if (sunburst) sunburst.style.background = 'repeating-conic-gradient(from 0deg, rgba(244,63,94,0.35) 0deg 10deg, transparent 10deg 20deg)';
+                if (glyphHeader) {
+                    glyphHeader.innerHTML = '<span>💸</span><span>🫣</span><span>💸</span>';
+                    glyphHeader.className = 'flex items-center justify-center gap-2 text-crimson font-mono text-xs tracking-[0.28em]';
+                }
+                iconEl.classList.add('hidden');
+                if (gifWrapper) gifWrapper.classList.remove('hidden');
+
+                subEl.textContent = 'AUSGABE VERBUCHT // WALLET BLEEDS';
+                subEl.className = 'font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-crimson';
+                titleEl.textContent = 'SPEED HÄLT ES KAUM AUS...';
+                valEl.textContent = `−${formatMoney(grossEur)}`;
+                valEl.className = 'font-mono text-base sm:text-lg font-extrabold text-crimson bg-abyss/90 border border-crimson/50 rounded-2xl py-2 px-4 inline-block';
+                descEl.textContent = titleText ? `„${titleText}“ vom Konto abgezogen` : 'Geld hat die Lagune verlassen';
+            }
+
+            // Animation sauber neu starten
+            overlay.classList.remove('hidden');
+            box.classList.remove('book-of-ra-card');
+            void box.offsetWidth;
+            box.classList.add('book-of-ra-card');
+
+            playBookOfRaSound(type);
+            spawnEgyptianGlyphs(type);
+
+            clearTimeout(raOverlayTimer);
+            raOverlayTimer = setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, type === 'expense' ? 3200 : 2850);
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(e => e.id !== id);
+            saveExpensesToStorage();
+            renderApp();
+            showToast('Buchung gelöscht');
+        }
+
+        function toggleReceiptStatus(id) {
+            const item = expenses.find(e => e.id === id);
+            if (!item) return;
+            item.hasReceipt = !item.hasReceipt;
+            saveExpensesToStorage();
+            renderApp();
+        }
+
+        // =========================================================================
+        // 7. KATEGORIEN-VERWALTUNG
+        // =========================================================================
+        function openCategoryDrawer() {
+            renderCategoryList();
+            document.getElementById('category-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('category-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeCategoryDrawer() {
+            document.getElementById('category-drawer-backdrop').classList.add('hidden');
+            document.getElementById('category-drawer').classList.add('translate-x-full');
+            resetCategoryForm();
+        }
+
+        function renderCategoryList() {
+            const container = document.getElementById('category-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            categories.forEach(cat => {
+                const div = document.createElement('div');
+                div.className = 'bg-vault/80 border border-moonlight/10 rounded-2xl p-3 flex items-center justify-between gap-2';
+                div.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background-color: ${cat.color};"></span>
+                        <div class="truncate">
+                            <div class="text-xs font-bold text-moonlight truncate">${escapeHtml(cat.name)}</div>
+                            <div class="font-mono text-[10px] text-moonlight/50">${escapeHtml(cat.code || 'CUSTOM')}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="editCategory('${cat.id}')" class="w-7 h-7 rounded-full hover:bg-mist text-moonlight/70 flex items-center justify-center">
+                            <i class="ph-bold ph-pencil-simple text-xs"></i>
+                        </button>
+                        <button type="button" onclick="deleteCategory('${cat.id}')" class="w-7 h-7 rounded-full hover:bg-crimson/20 text-crimson flex items-center justify-center">
+                            <i class="ph-bold ph-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function saveCategoryForm(event) {
+            event.preventDefault();
+            const editId = document.getElementById('cat-edit-id').value;
+            const name = document.getElementById('cat-name').value.trim();
+            const code = document.getElementById('cat-code').value.trim().toUpperCase();
+            const color = document.getElementById('cat-color').value || '#E2B857';
+            if (!name) return;
+
+            if (editId) {
+                const idx = categories.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    const oldName = categories[idx].name;
+                    categories[idx] = { ...categories[idx], name, code, color };
+                    expenses.forEach(e => {
+                        if (e.category === oldName) e.category = name;
+                    });
+                    saveExpensesToStorage();
+                }
+            } else {
+                categories.push({ id: 'cat-' + Date.now(), name, code, color });
+            }
+
+            saveCategoriesToStorage();
+            resetCategoryForm();
+            renderCategoryList();
+            renderApp();
+            showToast('Kategorie gespeichert');
+        }
+
+        function editCategory(id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat) return;
+            document.getElementById('cat-edit-id').value = cat.id;
+            document.getElementById('cat-name').value = cat.name;
+            document.getElementById('cat-code').value = cat.code || '';
+            document.getElementById('cat-color').value = cat.color || '#E2B857';
+            document.getElementById('cat-form-title').textContent = 'Kategorie bearbeiten';
+            document.getElementById('cat-cancel-edit').classList.remove('hidden');
+        }
+
+        function resetCategoryForm() {
+            document.getElementById('cat-edit-id').value = '';
+            document.getElementById('cat-name').value = '';
+            document.getElementById('cat-code').value = '';
+            document.getElementById('cat-color').value = '#E2B857';
+            document.getElementById('cat-form-title').textContent = 'Neue Kategorie hinzufügen';
+            document.getElementById('cat-cancel-edit').classList.add('hidden');
+        }
+
+        function deleteCategory(id) {
+            if (categories.length <= 1) {
+                showToast('Mindestens eine Kategorie muss erhalten bleiben.');
+                return;
+            }
+            categories = categories.filter(c => c.id !== id);
+            saveCategoriesToStorage();
+            renderCategoryList();
+            renderApp();
+        }
+
+        function resetToDefaultTicketCategories() {
+            categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+            saveCategoriesToStorage();
+            renderCategoryList();
+            renderApp();
+            showToast('Standard Ticket- & Membership-Kategorien geladen');
+        }
+
+        // =========================================================================
+        // 8. MODALS (NETTO/BRUTTO RECHNER, LIVE-WECHSELKURS, SOLD PICKER, RESET)
+        // =========================================================================
+        function openCustomModal(title, bodyHtml) {
+            document.getElementById('custom-modal-title').textContent = title;
+            document.getElementById('custom-modal-body').innerHTML = bodyHtml;
+            document.getElementById('custom-modal-backdrop').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal-backdrop').classList.add('hidden');
+        }
+
+        function openExchangeRateModal() {
+            const currentRateStr = Number(currencySettings.eurToGbp || 0.85).toFixed(4).replace('.', ',');
+            const statusText = currencySettings.isLive
+                ? `Live-EZB-Kurs aktiv (Stand: ${currencySettings.lastUpdated || 'Heute'})`
+                : 'Manueller / Offline-Kurs aktiv';
+
+            const html = `
+                <div class="space-y-4">
+                    <div class="bg-vault rounded-2xl p-3.5 border border-moonlight/10 text-xs text-moonlight/80 flex items-center justify-between">
+                        <span>${statusText}</span>
+                        <button type="button" onclick="fetchLiveExchangeRate(true); closeCustomModal();"
+                            class="px-3 py-1.5 rounded-full bg-lagoon text-abyss font-bold text-[11px] hover:brightness-110">
+                            Live-Kurs abrufen
+                        </button>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Wechselkurs: 1,00 € EUR entspricht in £ GBP:</label>
+                        <input type="text" id="modal-fx-input" value="${currentRateStr}" inputmode="decimal"
+                            class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-4 py-2.5 font-mono text-base font-bold text-moonlight">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-full text-xs font-bold text-moonlight/65 hover:bg-mist">Abbrechen</button>
+                        <button type="button" onclick="saveManualExchangeRate()" class="px-5 py-2 rounded-full bg-moon text-abyss text-xs font-bold">Kurs speichern</button>
+                    </div>
+                </div>
+            `;
+            openCustomModal('Wechselkurs € EUR ↔ £ GBP', html);
+        }
+
+        function saveManualExchangeRate() {
+            const val = parseGermanNumber(document.getElementById('modal-fx-input').value);
+            if (val > 0) {
+                currencySettings.eurToGbp = val;
+                currencySettings.isLive = false;
+                saveCurrencySettings();
+                updateCurrencyUI();
+                renderApp();
+                showToast(`Wechselkurs gespeichert: 1 € = ${val.toFixed(4).replace('.', ',')} £`);
+            }
+            closeCustomModal();
+        }
+
+        function openTaxCalculatorModal() {
+            const sym = getCurrencySymbol();
+            const html = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-moonlight/90 mb-1">Betrag (${sym})</label>
+                            <input type="text" id="calc-amount" value="100,00" oninput="recalcQuickTax()" inputmode="decimal"
+                                class="w-full bg-abyss border border-moonlight/20 rounded-xl px-3 py-2 font-mono text-sm font-bold text-moonlight">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-moonlight/90 mb-1">Steuersatz</label>
+                            <select id="calc-vat" onchange="recalcQuickTax()"
+                                class="w-full bg-abyss border border-moonlight/20 rounded-xl px-3 py-2 font-mono text-xs font-bold text-moonlight">
+                                <option value="19">19 % MwSt.</option>
+                                <option value="7">7 % MwSt.</option>
+                                <option value="0">0 % Steuerfrei</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 bg-vault rounded-2xl p-3.5 border border-moonlight/10 font-mono text-xs">
+                        <div>
+                            <div class="text-[10px] font-sans font-bold text-moonlight/50 uppercase">Wenn Eingabe = Netto</div>
+                            <div class="mt-1">MwSt.: <strong id="calc-from-net-vat" class="text-crimson">19,00 ${sym}</strong></div>
+                            <div>Brutto: <strong id="calc-from-net-gross" class="text-moon">119,00 ${sym}</strong></div>
+                        </div>
+                        <div class="border-l border-moonlight/10 pl-3">
+                            <div class="text-[10px] font-sans font-bold text-moonlight/50 uppercase">Wenn Eingabe = Brutto</div>
+                            <div class="mt-1">MwSt.: <strong id="calc-from-gross-vat" class="text-crimson">15,97 ${sym}</strong></div>
+                            <div>Netto: <strong id="calc-from-gross-net" class="text-moonlight">84,03 ${sym}</strong></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            openCustomModal('Netto ↔ Brutto Schnellrechner', html);
+            recalcQuickTax();
+        }
+
+        function recalcQuickTax() {
+            const val = parseGermanNumber(document.getElementById('calc-amount').value);
+            const rate = parseFloat(document.getElementById('calc-vat').value) || 0;
+            const factor = 1 + (rate / 100);
+
+            const fromNetVat = val * (rate / 100);
+            const fromNetGross = val + fromNetVat;
+
+            const fromGrossNet = factor > 0 ? (val / factor) : val;
+            const fromGrossVat = val - fromGrossNet;
+
+            document.getElementById('calc-from-net-vat').textContent = formatRawCurrency(fromNetVat, currencySettings.active);
+            document.getElementById('calc-from-net-gross').textContent = formatRawCurrency(fromNetGross, currencySettings.active);
+            document.getElementById('calc-from-gross-vat').textContent = formatRawCurrency(fromGrossVat, currencySettings.active);
+            document.getElementById('calc-from-gross-net').textContent = formatRawCurrency(fromGrossNet, currencySettings.active);
+        }
+
+        function openSoldFromListedModal() {
+            const activeListed = expenses.filter(e => isListedCategory(e.category));
+            if (activeListed.length === 0) {
+                showToast('Aktuell sind keine Listed Tickets vorhanden.');
+                return;
+            }
+            const listHtml = activeListed.map(item => `
+                <button type="button" onclick="closeCustomModal(); openExpenseDrawerForSoldFromListed('${item.id}')"
+                    class="w-full text-left bg-vault hover:bg-lagoon/15 border border-moonlight/15 rounded-2xl p-3 flex items-center justify-between gap-2 transition-colors">
+                    <div>
+                        <div class="text-xs font-bold text-moonlight">${Math.max(1, Number(item.quantity) || 1)}× ${escapeHtml(item.description || item.vendor)}</div>
+                        <div class="text-[11px] text-moonlight/55">EK: ${formatMoney(item.costBasis || 0)} · Listed: ${formatMoney(item.grossAmount)}</div>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-full bg-lagoon text-abyss text-xs font-bold">Sold →</span>
+                </button>
+            `).join('');
+
+            openCustomModal('Listed Ticket als Sold verbuchen', `<div class="space-y-2 max-h-80 overflow-y-auto">${listHtml}</div>`);
+        }
+
+        function confirmClearAllData() {
+            const html = `
+                <div class="space-y-4">
+                    <p class="text-xs text-moonlight/75 leading-relaxed">
+                        Möchtest du wirklich <strong>alle Buchungen löschen</strong> und alle Kennzahlen wieder auf <strong>0,00</strong> setzen? Deine Kategorien bleiben erhalten.
+                    </p>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeCustomModal()" class="px-4 py-2 rounded-full text-xs font-bold text-moonlight/65 hover:bg-mist">Abbrechen</button>
+                        <button type="button" onclick="executeClearAllData()" class="px-5 py-2 rounded-full bg-crimson text-white text-xs font-bold">Alles auf 0,00 setzen</button>
+                    </div>
+                </div>
+            `;
+            openCustomModal('Alle Buchungen nullifizieren?', html);
+        }
+
+        function executeClearAllData() {
+            expenses = [];
+            saveExpensesToStorage();
+            closeCustomModal();
+            renderApp();
+            showToast('Alle Buchungen wurden auf 0,00 zurückgesetzt');
+        }
+
+        // =========================================================================
+        // 9. FILTER-HELPERS, SORTIERUNG, EXPORT & IMPORT
+        // =========================================================================
+        function toggleMissingReceiptsFilter() {
+            filterMissingOnly = !filterMissingOnly;
+            const btn = document.getElementById('btn-filter-missing');
+            if (btn) {
+                btn.className = filterMissingOnly
+                    ? 'flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-crimson text-white border border-crimson transition-all'
+                    : 'flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/90 border border-moonlight/15 text-moonlight/75 hover:border-crimson/60 transition-all';
+            }
+            renderApp();
+        }
+
+        function quickFilterByCategory(catName) {
+            const select = document.getElementById('filter-category');
+            if (!select) return;
+            select.value = (select.value === catName) ? 'ALL' : catName;
+            renderApp();
+        }
+
+        function toggleSort(key) {
+            if (sortConfig.key === key) {
+                sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortConfig.key = key;
+                sortConfig.direction = 'desc';
+            }
+            renderApp();
+        }
+
+        function exportCSV() {
+            const filtered = getFilteredExpenses();
+            if (filtered.length === 0) {
+                showToast('Keine Daten zum Exportieren vorhanden.');
+                return;
+            }
+            const headers = ['Datum', 'Kategorie', 'Anzahl', 'Anbieter', 'Beschreibung', 'EK_EUR', 'Brutto_VK_EUR', 'Gewinnmarge_EUR', 'Originalwaehrung', 'Beleg'];
+            const rows = filtered.map(e => {
+                const gross = Number(e.grossAmount) || 0;
+                const cost = Number(e.costBasis) || 0;
+                const margin = isSoldCategory(e.category) ? (gross - cost) : 0;
+                return [
+                    e.date,
+                    `"${(e.category || '').replace(/"/g, '""')}"`,
+                    Math.max(1, Number(e.quantity) || 1),
+                    `"${(e.vendor || '').replace(/"/g, '""')}"`,
+                    `"${(e.description || '').replace(/"/g, '""')}"`,
+                    cost.toFixed(2).replace('.', ','),
+                    gross.toFixed(2).replace('.', ','),
+                    margin.toFixed(2).replace('.', ','),
+                    e.entryCurrency || 'EUR',
+                    e.hasReceipt ? 'Ja' : 'Nein'
+                ].join(';');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `goon-lagoon-premium-glp-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV-Datei heruntergeladen');
+        }
+
+        function exportJSON() {
+            const payload = {
+                version: 4,
+                brand: 'Goon Lagoon premium (GLP)',
+                exportedAt: new Date().toISOString(),
+                currencySettings,
+                categories,
+                expenses
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `goon-lagoon-premium-glp-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('JSON-Backup gespeichert');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.expenses)) {
+                        expenses = parsed.expenses;
+                        saveExpensesToStorage();
+                    }
+                    if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                        categories = parsed.categories;
+                        saveCategoriesToStorage();
+                    }
+                    renderApp();
+                    showToast('Backup erfolgreich importiert');
+                } catch (err) {
+                    showToast('Ungültige Backup-Datei');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // =========================================================================
+        // 10. UTILITY FUNCTIONS & INITIALIZATION
+        // =========================================================================
+        function formatDateGerman(isoDate) {
+            if (!isoDate || !isoDate.includes('-')) return isoDate || '—';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeJs(str) {
+            return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3400);
+        }
+
+        function initApp() {
+            loadStateFromLocalBrowser();
+            loadCurrencySettings();
+            renderApp();
+            initCloudSync();
+            fetchLiveExchangeRate(false);
+        }
+
+        // Funktionen für Inline-Event-Handler (onclick, onchange, onsubmit) global verfügbar machen
+        Object.assign(window, {
+            handleSigilClick,
+            handleSearchInput,
+            triggerBalanceProphecy,
+            openSecretOracleModal,
+            setActiveCurrency,
+            openExchangeRateModal,
+            saveManualExchangeRate,
+            fetchLiveExchangeRate,
+            openTaxCalculatorModal,
+            recalcQuickTax,
+            openCategoryDrawer,
+            closeCategoryDrawer,
+            saveCategoryForm,
+            editCategory,
+            resetCategoryForm,
+            deleteCategory,
+            resetToDefaultTicketCategories,
+            openExpenseDrawer,
+            openExpenseDrawerForSoldFromListed,
+            closeExpenseDrawer,
+            handleCategoryChangeInForm,
+            selectListedTicketForSold,
+            adjustQuantity,
+            syncSalePriceWithMainAmount,
+            handleVatChange,
+            swapNetGrossMode,
+            toggleFormCurrency,
+            updateTaxPreview,
+            saveExpenseForm,
+            deleteExpense,
+            toggleReceiptStatus,
+            toggleMissingReceiptsFilter,
+            quickFilterByCategory,
+            toggleSort,
+            exportCSV,
+            exportJSON,
+            importJSON,
+            confirmClearAllData,
+            executeClearAllData,
+            openSoldFromListedModal,
+            openCustomModal,
+            closeCustomModal,
+            renderApp,
+            openCloudSyncModal,
+            applyNewVaultCode,
+            copyVaultShareUrl
+        });
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
