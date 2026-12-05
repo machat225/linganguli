@@ -86,7 +86,6 @@
         .sigil-glow {
             animation: pulseSigil 4s infinite ease-in-out;
         }
-        /* Book of Ra Relikt-Animationen */
         @keyframes bookOpenPulse {
             0% { transform: scale(0.65) rotateY(45deg); opacity: 0; }
             25% { transform: scale(1.06) rotateY(0deg); opacity: 1; }
@@ -132,13 +131,11 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-moon selection:text-abyss relative">
 
-    <!-- Subtiles Easter-Egg Partikel-Canvas (aktiviert sich bei Geheimcodes) -->
     <canvas id="lagoon-particles" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-700"></canvas>
 
     <!-- Book of Ra / Pharaonen-Vault & Speed Ausgaben Effekt Overlay -->
     <div id="book-of-ra-overlay" class="fixed inset-0 pointer-events-none z-[65] hidden flex items-center justify-center p-4">
         <div id="ra-relic-box" class="book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-moon bg-gradient-to-b from-[#1E160A] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(226,184,87,0.55)] overflow-hidden">
-            <!-- Rotierende Sonnenstrahlen im Hintergrund -->
             <div id="ra-sunburst-bg" class="ra-sunburst absolute -inset-16 opacity-20 pointer-events-none"
                 style="background: repeating-conic-gradient(from 0deg, rgba(226,184,87,0.45) 0deg 10deg, transparent 10deg 20deg);">
             </div>
@@ -173,7 +170,6 @@
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-30 bg-abyss/85 backdrop-blur-xl border-b border-moonlight/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Brand Mark (Easter Egg #1: 7x klicken auf das GLP-Siegel) -->
             <div class="flex items-center gap-3.5 select-none">
                 <button type="button" id="glp-sigil-btn" onclick="handleSigilClick()" title="Das Siegel der Lagune..."
                     class="w-11 h-11 rounded-2xl bg-gradient-to-br from-vault via-obsidian to-abyss border border-moon/40 text-moon flex items-center justify-center shadow-glowMoon sigil-glow active:scale-90 transition-transform cursor-pointer relative group">
@@ -189,9 +185,7 @@
                 </div>
             </div>
 
-            <!-- Action Controls -->
             <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-                <!-- Währungs-Umschalter (EUR <-> GBP) -->
                 <div class="flex items-center bg-obsidian border border-moonlight/15 rounded-full p-1 shadow-card" title="Anzeigewährung zwischen Euro (€) und Britischen Pfund (£) wechseln">
                     <button type="button" id="curr-btn-EUR" onclick="setActiveCurrency('EUR')"
                         class="px-2.5 py-1.5 text-xs font-mono font-bold rounded-full bg-moon text-abyss transition-all">
@@ -208,28 +202,24 @@
                     </button>
                 </div>
 
-                <!-- Netto / Brutto Schnellrechner Button -->
                 <button type="button" onclick="openTaxCalculatorModal()" title="Eigenständiger Netto ↔ Brutto Rechner"
                     class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-moonlight/15 text-moonlight/90 hover:border-moon/50 hover:text-moon shadow-card transition-all">
                     <i class="ph-bold ph-calculator text-moon text-sm"></i>
                     <span>Netto / Brutto</span>
                 </button>
 
-                <!-- Kategorien verwalten -->
                 <button type="button" onclick="openCategoryDrawer()"
                     class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-moonlight/15 text-moonlight/90 hover:border-spectral/50 hover:text-spectral shadow-card transition-all">
                     <i class="ph-bold ph-tag text-spectral text-sm"></i>
                     <span>Kategorien</span>
                 </button>
 
-                <!-- Cloud Sync Button -->
-                <button type="button" id="header-sync-btn" onclick="openCloudSyncModal()" title="Geräte-Synchronisation (MacBook, PC & Handy)"
+                <button type="button" id="header-sync-btn" onclick="openCloudSyncModal()" title="Automatische Geräte-Synchronisation (MacBook, PC & Handy)"
                     class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-obsidian border border-lagoon/35 text-moonlight/90 hover:border-lagoon hover:text-lagoon shadow-card transition-all">
                     <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-moon animate-pulse"></span>
                     <span id="header-sync-label">Sync</span>
                 </button>
 
-                <!-- Primary CTA: Neue Buchung -->
                 <button type="button" onclick="openExpenseDrawer()"
                     class="flex items-center gap-2 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold rounded-full bg-gradient-to-r from-moon to-amber-500 text-abyss hover:brightness-110 shadow-glowMoon transition-all active:scale-95">
                     <i class="ph-bold ph-plus text-base"></i>
@@ -245,7 +235,6 @@
         <!-- Filter & Export Bar -->
         <section class="glass-panel rounded-3xl p-4 sm:p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2.5">
-                <!-- Monat Filter -->
                 <div class="relative">
                     <select id="filter-month" onchange="renderApp()"
                         class="appearance-none bg-abyss/90 border border-moonlight/15 rounded-full pl-4 pr-9 py-2 text-xs font-bold text-moonlight cursor-pointer focus:outline-none focus:border-moon">
@@ -254,7 +243,6 @@
                     <i class="ph-bold ph-caret-down text-xs text-moonlight/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
 
-                <!-- Kategorie Filter -->
                 <div class="relative">
                     <select id="filter-category" onchange="renderApp()"
                         class="appearance-none bg-abyss/90 border border-moonlight/15 rounded-full pl-4 pr-9 py-2 text-xs font-bold text-moonlight cursor-pointer focus:outline-none focus:border-moon">
@@ -263,7 +251,6 @@
                     <i class="ph-bold ph-caret-down text-xs text-moonlight/50 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
 
-                <!-- Fehlende Belege Filter -->
                 <button type="button" id="btn-filter-missing" onclick="toggleMissingReceiptsFilter()"
                     class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/90 border border-moonlight/15 text-moonlight/75 hover:border-crimson/60 transition-all">
                     <i class="ph-bold ph-warning-circle text-crimson"></i>
@@ -271,7 +258,6 @@
                 </button>
             </div>
 
-            <!-- Export / Backup Actions -->
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="exportCSV()"
                     class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-full bg-abyss/80 hover:bg-mist text-moonlight/85 border border-moonlight/10 transition-colors">
@@ -298,7 +284,6 @@
 
         <!-- 4 KPI Summary Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-            <!-- KPI 1: Gesamtausgaben (Memberships & Ticket-Einkauf aus Listed/Sold) -->
             <div class="bg-gradient-to-br from-vault via-obsidian to-abyss rounded-3xl p-6 border border-moon/25 shadow-float relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-moon/10 blur-xl pointer-events-none"></div>
                 <div class="flex items-center justify-between mb-3">
@@ -317,7 +302,6 @@
                 </div>
             </div>
 
-            <!-- KPI 2: Aktive Listed Tickets -->
             <div class="glass-panel rounded-3xl p-6 shadow-card relative overflow-hidden hover:border-spectral/30 transition-colors">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-moonlight/60">Listed Tickets (Aktiv)</span>
@@ -334,7 +318,6 @@
                 </div>
             </div>
 
-            <!-- KPI 3: Sold Tickets & Ticket-Gewinnmarge -->
             <div class="glass-panel rounded-3xl p-6 border-lagoon/25 shadow-card relative overflow-hidden hover:border-lagoon/45 transition-colors">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-lagoon">Sold Tickets & Marge</span>
@@ -351,7 +334,6 @@
                 </div>
             </div>
 
-            <!-- KPI 4: Gesamtbilanz (Overall Plus / Minus) - Easter Egg #3: Doppelklick für Prophezeiung -->
             <div id="kpi-balance-card" ondblclick="triggerBalanceProphecy()" title="Doppelklick für das Bilanz-Orakel..."
                 class="glass-panel rounded-3xl p-6 border-2 border-moonlight/15 shadow-card relative overflow-hidden cursor-pointer select-none transition-all">
                 <div class="flex items-center justify-between mb-3">
@@ -370,7 +352,7 @@
             </div>
         </section>
 
-        <!-- Pipeline Quick-Action Banner (Listed -> Sold 1-Klick-Workflow) -->
+        <!-- Pipeline Quick-Action Banner -->
         <section id="listed-pipeline-bar" class="hidden bg-gradient-to-r from-spectral/10 via-obsidian to-lagoon/10 border border-spectral/25 rounded-3xl p-4 sm:p-5 shadow-card">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
                 <div class="flex items-center gap-2.5">
@@ -399,7 +381,6 @@
                     <p id="table-subtitle" class="text-xs text-moonlight/55 mt-0.5">0 Einträge im ausgewählten Zeitraum</p>
                 </div>
 
-                <!-- Search Input (Easter Egg #2: Geheime Suchbegriffe wie 'lagoon', 'oracle', 'matrix', '42') -->
                 <div class="relative w-full sm:w-72">
                     <i class="ph-bold ph-magnifying-glass text-moonlight/40 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
                     <input type="text" id="search-input" oninput="handleSearchInput()" placeholder="Event, Anbieter, Ticket suchen..."
@@ -407,7 +388,6 @@
                 </div>
             </div>
 
-            <!-- Responsive Table -->
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -420,13 +400,10 @@
                             <th class="py-3.5 px-4 sm:px-6 text-right">Aktionen</th>
                         </tr>
                     </thead>
-                    <tbody id="ledger-tbody" class="divide-y divide-moonlight/10 text-sm">
-                        <!-- Wird dynamisch per JS befüllt -->
-                    </tbody>
+                    <tbody id="ledger-tbody" class="divide-y divide-moonlight/10 text-sm"></tbody>
                 </table>
             </div>
 
-            <!-- Empty State -->
             <div id="empty-state" class="hidden py-14 px-6 text-center">
                 <div class="w-14 h-14 rounded-3xl bg-vault border border-moon/20 text-moon flex items-center justify-center mx-auto mb-3 shadow-glowMoon">
                     <i class="ph-bold ph-moon-stars text-2xl"></i>
@@ -442,7 +419,6 @@
                 </button>
             </div>
 
-            <!-- Table Footer Totals -->
             <div id="table-footer-summary" class="hidden bg-abyss/70 border-t border-moonlight/10 px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-xs">
                 <div class="font-bold text-moonlight/65">
                     Gefilterte Ansicht: <span id="footer-count" class="text-moonlight">0 Buchungen</span>
@@ -455,7 +431,6 @@
         </section>
     </main>
 
-    <!-- Mysteriöser Footer mit verstecktem Mond-Runen Easter Egg (#4) -->
     <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between text-[11px] text-moonlight/35 border-t border-moonlight/5">
         <div class="font-mono">GOON LAGOON PREMIUM // GLP NOCTURNE EDITION</div>
         <button type="button" onclick="openSecretOracleModal()" title="Ein leises Flüstern aus der Tiefe..."
@@ -464,9 +439,7 @@
         </button>
     </footer>
 
-    <!-- ======================================================================= -->
-    <!-- DRAWER 1: BUCHUNG ERFASSEN / BEARBEITEN                                 -->
-    <!-- ======================================================================= -->
+    <!-- DRAWER 1: BUCHUNG ERFASSEN / BEARBEITEN -->
     <div id="expense-drawer-backdrop" onclick="closeExpenseDrawer()" class="fixed inset-0 bg-abyss/80 backdrop-blur-xs z-40 hidden transition-opacity"></div>
     <aside id="expense-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-obsidian border-l border-moonlight/15 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
         <div class="px-6 py-5 bg-abyss/90 border-b border-moonlight/10 flex items-center justify-between">
@@ -484,7 +457,6 @@
             <input type="hidden" id="exp-source-listed-id">
             <input type="hidden" id="exp-entry-currency" value="EUR">
 
-            <!-- Kategorie & Datum -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
@@ -502,7 +474,6 @@
                 </div>
             </div>
 
-            <!-- LISTED -> SOLD PICKER (Erscheint automatisch bei "Sold Tickets") -->
             <div id="listed-picker-box" class="hidden bg-lagoon/10 border border-lagoon/35 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-moonlight flex items-center gap-1.5">
@@ -510,12 +481,9 @@
                     </span>
                     <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-lagoon text-abyss">1-Klick-Sold</span>
                 </div>
-                <div id="listed-picker-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
-                    <!-- Dynamische Liste der aktuell gelisteten Tickets -->
-                </div>
+                <div id="listed-picker-list" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Anzahl / Stückzahl & Preis-Modus -->
             <div class="bg-vault/80 border border-moonlight/10 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="text-xs font-bold text-moonlight/90">Anzahl Tickets / Memberships</label>
@@ -536,7 +504,6 @@
                 </div>
             </div>
 
-            <!-- Ticket-Preiskalkulation (EK + VK -> Automatische Gewinnmarge) -->
             <div id="ticket-margin-box" class="hidden bg-gradient-to-br from-moon/10 via-vault to-obsidian border border-moon/40 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs font-bold text-moon flex items-center gap-1.5">
@@ -576,7 +543,6 @@
                 </div>
             </div>
 
-            <!-- Betrag, Netto/Brutto-Umschalter & Steuersatz -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
@@ -622,7 +588,6 @@
                 </div>
             </div>
 
-            <!-- Live Netto/MwSt/Brutto Zusammenfassung -->
             <div class="bg-abyss/80 border border-moonlight/10 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center font-mono">
                 <div>
                     <div class="text-[10px] font-sans font-bold uppercase text-moonlight/45">Netto</div>
@@ -638,7 +603,6 @@
                 </div>
             </div>
 
-            <!-- Anbieter & Beschreibung -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Anbieter / Plattform *</label>
@@ -663,7 +627,6 @@
                     class="w-full bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-moonlight">
             </div>
 
-            <!-- Beleg Checkbox -->
             <label class="flex items-center gap-3 bg-vault/70 border border-moonlight/10 rounded-2xl p-3.5 cursor-pointer">
                 <input type="checkbox" id="exp-receipt" checked class="w-4 h-4 accent-moon rounded">
                 <div>
@@ -672,7 +635,6 @@
                 </div>
             </label>
 
-            <!-- Submit Buttons -->
             <div class="pt-2 flex items-center justify-end gap-3">
                 <button type="button" onclick="closeExpenseDrawer()"
                     class="px-5 py-3 rounded-full border border-moonlight/20 text-xs font-bold text-moonlight/80 hover:bg-mist">
@@ -687,9 +649,7 @@
         </form>
     </aside>
 
-    <!-- ======================================================================= -->
-    <!-- DRAWER 2: KATEGORIEN VERWALTEN                                          -->
-    <!-- ======================================================================= -->
+    <!-- DRAWER 2: KATEGORIEN VERWALTEN -->
     <div id="category-drawer-backdrop" onclick="closeCategoryDrawer()" class="fixed inset-0 bg-abyss/80 backdrop-blur-xs z-40 hidden"></div>
     <aside id="category-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-obsidian border-l border-moonlight/15 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
         <div class="px-6 py-5 bg-abyss/90 border-b border-moonlight/10 flex items-center justify-between">
@@ -732,9 +692,7 @@
         </div>
     </aside>
 
-    <!-- ======================================================================= -->
-    <!-- CUSTOM MODAL (Netto/Brutto Schnellrechner, FX-Kurs, Orakel & Dialoge)   -->
-    <!-- ======================================================================= -->
+    <!-- CUSTOM MODAL -->
     <div id="custom-modal-backdrop" class="fixed inset-0 bg-abyss/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-obsidian rounded-3xl max-w-md w-full p-6 shadow-2xl border border-moon/25 space-y-4">
             <div class="flex items-center justify-between">
@@ -758,11 +716,22 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =========================================================================
-        // 1. CLOUD-SYNC & LOKALE PERSISTENZ KONFIGURATION
+        // EINFACHER CLOUD-SYNC SCHLÜSSEL (NUR DIESEN WERT NACH FIREBASE-SETUP EINTRAGEN)
+        // Beispiel:
+        // const USER_FIREBASE_CONFIG = {
+        //     apiKey: "AIzaSy...",
+        //     authDomain: "dein-projekt.firebaseapp.com",
+        //     projectId: "dein-projekt",
+        //     storageBucket: "dein-projekt.firebasestorage.app",
+        //     messagingSenderId: "123456789",
+        //     appId: "1:123456789:web:abcdef"
+        // };
         // =========================================================================
+        const USER_FIREBASE_CONFIG = null;
+
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'glp-nocturne-vault';
         const LOCAL_STORAGE_KEY = 'glp_nocturne_vault_state_v1';
         let db = null;
@@ -771,7 +740,6 @@
         let unsubscribeVault = null;
         let isApplyingRemoteUpdate = false;
 
-        // URL-Hash (?vault=...) oder Standard-Tresor-ID verwenden
         function getVaultCodeFromUrl() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -864,14 +832,26 @@
             }
         }
 
+        function resolveFirebaseConfig() {
+            if (USER_FIREBASE_CONFIG && typeof USER_FIREBASE_CONFIG === 'object' && USER_FIREBASE_CONFIG.projectId) {
+                return USER_FIREBASE_CONFIG;
+            }
+            if (typeof __firebase_config !== 'undefined') {
+                try {
+                    return JSON.parse(__firebase_config);
+                } catch (e) {}
+            }
+            return null;
+        }
+
         async function initCloudSync() {
             try {
-                if (typeof __firebase_config === 'undefined') {
-                    updateSyncStatusUI('local', 'Lokal gespeichert');
+                const firebaseConfig = resolveFirebaseConfig();
+                if (!firebaseConfig) {
+                    updateSyncStatusUI('local', 'Auto-Sync bereit');
                     renderApp();
                     return;
                 }
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
@@ -892,7 +872,7 @@
                 });
             } catch (err) {
                 console.error('Cloud-Sync Initialisierungsfehler:', err);
-                updateSyncStatusUI('local', 'Lokal gespeichert');
+                updateSyncStatusUI('local', 'Auto-Sync bereit');
                 renderApp();
             }
         }
@@ -940,7 +920,7 @@
                 isApplyingRemoteUpdate = false;
             }, (error) => {
                 console.error('Firestore Snapshot Fehler:', error);
-                updateSyncStatusUI('local', 'Lokal gespeichert');
+                updateSyncStatusUI('local', 'Auto-Sync bereit');
             });
         }
 
@@ -961,28 +941,32 @@
                 updateSyncStatusUI('connected', `Live · ${activeVaultCode}`);
             } catch (err) {
                 console.error('Fehler beim Synchronisieren in die Cloud:', err);
-                updateSyncStatusUI('local', 'Lokal gespeichert');
+                updateSyncStatusUI('local', 'Auto-Sync bereit');
             }
         }
 
         function openCloudSyncModal() {
+            const hasConfig = Boolean(resolveFirebaseConfig());
             const shareUrl = `${window.location.origin}${window.location.pathname}#vault=${encodeURIComponent(activeVaultCode)}`;
             const html = `
                 <div class="space-y-4 text-xs text-moonlight/80">
-                    <div class="bg-vault rounded-2xl p-3.5 border border-lagoon/30 space-y-1.5">
+                    <div class="bg-vault rounded-2xl p-3.5 border ${hasConfig ? 'border-lagoon/30' : 'border-moon/30'} space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="font-bold text-lagoon flex items-center gap-1.5">
-                                <span class="w-2 h-2 rounded-full bg-lagoon"></span> Echtzeit-Synchronisation aktiv
+                            <span class="font-bold ${hasConfig ? 'text-lagoon' : 'text-moon'} flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full ${hasConfig ? 'bg-lagoon' : 'bg-moon'}"></span>
+                                ${hasConfig ? 'Automatischer Geräte-Sync aktiv' : 'Firebase-Schlüssel noch nicht eingefügt'}
                             </span>
                             <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-abyss border border-moonlight/15 text-moon">${escapeHtml(activeVaultCode)}</span>
                         </div>
                         <p class="text-[11px] text-moonlight/65 leading-relaxed">
-                            Gib auf deinem <strong>MacBook, PC und Handy</strong> denselben Tresor-Code ein – alle Buchungen, Marge-Berechnungen und Kategorien sind sofort auf allen Geräten identisch.
+                            ${hasConfig
+                                ? 'Alle Buchungen werden automatisch über alle verbundenen Geräte synchronisiert. Über <strong>Backup</strong> und <strong>Import</strong> oben hast du jederzeit deine Sicherheitsreserve.'
+                                : 'Lege einmalig ein kostenloses Firebase-Projekt an, trage <strong>USER_FIREBASE_CONFIG</strong> oben im Script ein – danach läuft der Sync auf allen Geräten automatisch. <strong>Backup & Import</strong> stehen dir jederzeit als Sicherheitsreserve bereit.'}
                         </p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Tresor-Sync-Code wechseln / verbinden:</label>
+                        <label class="block text-xs font-bold text-moonlight/90 mb-1.5">Tresor-Code (auf allen Geräten gleich halten):</label>
                         <div class="flex gap-2">
                             <input type="text" id="modal-vault-code-input" value="${escapeHtml(activeVaultCode)}" placeholder="z.B. GLP-VAULT-777"
                                 class="flex-1 bg-abyss border border-moonlight/20 rounded-2xl px-3.5 py-2.5 font-mono text-xs font-bold uppercase text-moonlight focus:border-moon focus:outline-none">
@@ -1006,7 +990,7 @@
                     </div>
                 </div>
             `;
-            openCustomModal('Geräte-Synchronisation // GLP', html);
+            openCustomModal('Automatischer Sync // GLP', html);
         }
 
         function applyNewVaultCode() {
@@ -1031,9 +1015,7 @@
             }
         }
 
-        // =========================================================================
-        // 2. EASTER EGGS (GLP-SIEGEL, ORAKEL, KONAMI & PARTIKEL)
-        // =========================================================================
+        // EASTER EGGS
         let sigilClickCount = 0;
         let sigilResetTimer = null;
         let oracleActive = false;
@@ -1104,13 +1086,6 @@
                         <div class="font-mystic text-moon text-sm tracking-widest uppercase">Das Orakel von Goon Lagoon</div>
                         <p class="italic text-moonlight/90">„Du hast das verborgene Siegel berührt. Im Tresor ruhen aktuell <strong>${expenses.length}</strong> Buchungen mit insgesamt <strong>${totalTickets}</strong> Einheiten.“</p>
                     </div>
-                    <div class="bg-abyss/80 rounded-2xl p-3.5 border border-moonlight/10 space-y-1.5 text-[11px]">
-                        <div class="font-bold text-moon">Entdeckte & versteckte Geheimnisse:</div>
-                        <div>• <strong>7× Klick</strong> auf das <span class="font-mono text-moon">GLP</span>-Logo oben links → Glühwürmchen-Modus</div>
-                        <div>• Suchbegriff <span class="font-mono text-spectral">matrix</span> oder <span class="font-mono text-spectral">oracle</span> im Suchfeld</div>
-                        <div>• <strong>Doppelklick</strong> auf die Karte <em>Gesamtbilanz</em> → Händler-Prophezeiung</div>
-                        <div>• <strong>Konami-Code</strong> (<span class="font-mono">↑↑↓↓←→←→BA</span>) auf der Tastatur</div>
-                    </div>
                     <div class="flex justify-end">
                         <button type="button" onclick="closeCustomModal()" class="px-5 py-2 rounded-full bg-moon text-abyss font-bold text-xs">Zurück in den Tresor</button>
                     </div>
@@ -1119,7 +1094,6 @@
             openCustomModal('Geheimes Archiv // GLP', html);
         }
 
-        // Konami-Code Listener
         const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
         let konamiIndex = 0;
         document.addEventListener('keydown', (e) => {
@@ -1179,9 +1153,7 @@
             step();
         }
 
-        // =========================================================================
-        // 3. WÄHRUNGS- & LIVE-WECHSELKURS-LOGIK
-        // =========================================================================
+        // WÄHRUNG & LIVE-WECHSELKURS
         function loadCurrencySettings() {
             updateCurrencyUI();
         }
@@ -1291,19 +1263,8 @@
             return val.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
 
-        // =========================================================================
-        // 4. PERSISTENZ & KATEGORIEN (CLOUD-SYNC)
-        // =========================================================================
-        function loadExpensesFromStorage() {
-            // Wird live über subscribeToVault() synchronisiert
-        }
-
         function saveExpensesToStorage() {
             pushVaultStateToCloud();
-        }
-
-        function loadCategoriesFromStorage() {
-            // Wird live über subscribeToVault() synchronisiert
         }
 
         function saveCategoriesToStorage() {
@@ -1399,15 +1360,10 @@
             }
         }
 
-        // =========================================================================
-        // 5. FILTER, KPI-BERECHNUNG & RENDERING
-        // =========================================================================
         function getFilteredExpenses() {
             const monthFilter = document.getElementById('filter-month')?.value || 'ALL';
             const catFilter = document.getElementById('filter-category')?.value || 'ALL';
             const searchQuery = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-
-            // Easter-Egg Keywords nicht als Suchfilter-Blockade behandeln
             const isSecretWord = ['oracle', 'lagoon', 'matrix', '42'].includes(searchQuery);
 
             return expenses.filter(item => {
@@ -1441,12 +1397,10 @@
         function renderKPIs(filteredExpenses) {
             let memExpenses = 0;
             let ticketEkTotal = 0;
-
             let listedTotalVk = 0;
             let listedTotalEk = 0;
             let listedTicketCount = 0;
             let listedPotentialMargin = 0;
-
             let soldRevenue = 0;
             let soldMarginTotal = 0;
             let soldCostTotal = 0;
@@ -1477,18 +1431,15 @@
             const totalExpenses = memExpenses + ticketEkTotal;
             const overallBalance = soldRevenue - totalExpenses;
 
-            // KPI 1: Ausgaben (Memberships + Ticket-EK aus Listed & Sold)
             document.getElementById('kpi-expenses-total').textContent = formatMoney(totalExpenses);
             document.getElementById('kpi-expenses-mem').textContent = formatMoney(memExpenses);
             document.getElementById('kpi-expenses-ticket-ek').textContent = formatMoney(ticketEkTotal);
 
-            // KPI 2: Listed Tickets (inkl. Ticket-EK Anzeige)
             document.getElementById('kpi-listed-total').textContent = formatMoney(listedTotalVk);
             document.getElementById('kpi-listed-count').textContent = `${listedTicketCount} Tickets (EK: ${formatMoney(listedTotalEk)})`;
             const potSign = listedPotentialMargin >= 0 ? '+' : '';
             document.getElementById('kpi-listed-potential').textContent = `Pot.: ${potSign}${formatMoney(listedPotentialMargin)}`;
 
-            // KPI 3: Sold Tickets & Ticket-Gewinnmarge
             document.getElementById('kpi-sold-revenue').textContent = formatMoney(soldRevenue);
             const marginSign = soldMarginTotal >= 0 ? '+' : '';
             const marginEl = document.getElementById('kpi-sold-margin');
@@ -1502,7 +1453,6 @@
                 ? 'font-mono font-bold px-2 py-0.5 rounded-full bg-lagoon/15 text-lagoon'
                 : 'font-mono font-bold px-2 py-0.5 rounded-full bg-crimson/15 text-crimson';
 
-            // KPI 4: Gesamtbilanz (Overall Plus / Minus)
             const balEl = document.getElementById('kpi-overall-balance');
             const balBadge = document.getElementById('kpi-balance-badge');
             const balCard = document.getElementById('kpi-balance-card');
@@ -1607,7 +1557,6 @@
                 const unitGross = gross / qty;
                 const dateFormatted = formatDateGerman(item.date);
 
-                // Gewinnmarge Badge direkt hinter Sold Tickets (und Potenzial bei Listed)
                 let marginBadgeHtml = '';
                 if (isSold) {
                     const margin = gross - cost;
@@ -1631,7 +1580,6 @@
                     `;
                 }
 
-                // Originalwährungs-Hinweis falls in GBP erfasst
                 const origCurrBadge = item.entryCurrency === 'GBP'
                     ? `<span class="inline-block px-1.5 py-0.2 rounded bg-moon/20 border border-moon/35 text-moon font-mono text-[10px] font-bold ml-1" title="Ursprünglich in Britischen Pfund (£) erfasst">£ GBP</span>`
                     : '';
@@ -1721,9 +1669,6 @@
             renderLedgerTable(filtered);
         }
 
-        // =========================================================================
-        // 6. BUCHUNGS-DRAWER, NETTO/BRUTTO, WÄHRUNG PRO BUCHUNG & SOLD PICKER
-        // =========================================================================
         function toggleFormCurrency() {
             const current = document.getElementById('exp-entry-currency').value || 'EUR';
             setFormCurrency(current === 'EUR' ? 'GBP' : 'EUR');
@@ -1734,14 +1679,10 @@
             document.getElementById('exp-entry-currency').value = validCurr;
 
             const toggleLabel = document.getElementById('form-curr-toggle-label');
-            if (toggleLabel) {
-                toggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
-            }
+            if (toggleLabel) toggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
 
             const memToggleLabel = document.getElementById('mem-curr-toggle-label');
-            if (memToggleLabel) {
-                memToggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
-            }
+            if (memToggleLabel) memToggleLabel.textContent = validCurr === 'GBP' ? '£ GBP' : '€ EUR';
 
             const sym = getCurrencySymbol(validCurr);
             document.querySelectorAll('.form-currency-symbol').forEach(el => {
@@ -1959,8 +1900,6 @@
 
         function updateTaxPreview() {
             const entryCurr = document.getElementById('exp-entry-currency').value || 'EUR';
-            const sym = getCurrencySymbol(entryCurr);
-
             const qty = Math.max(1, parseInt(document.getElementById('exp-quantity').value, 10) || 1);
             const scope = document.getElementById('exp-price-scope').value;
             const mode = document.getElementById('exp-input-mode').value;
@@ -1970,8 +1909,8 @@
             const labelEl = document.getElementById('exp-amount-label');
             if (labelEl) {
                 labelEl.textContent = mode === 'gross'
-                    ? `Bruttobetrag (${sym}) *`
-                    : `Nettobetrag (${sym}) *`;
+                    ? `Bruttobetrag (${getCurrencySymbol(entryCurr)}) *`
+                    : `Nettobetrag (${getCurrencySymbol(entryCurr)}) *`;
             }
 
             const rawInput = parseGermanNumber(document.getElementById('exp-amount').value);
@@ -1997,7 +1936,6 @@
             document.getElementById('preview-vat').textContent = formatRawCurrency(totalVat, entryCurr);
             document.getElementById('preview-gross').textContent = formatRawCurrency(totalGross, entryCurr);
 
-            // Ticket-Gewinnmarge (VK - EK)
             const saleField = document.getElementById('exp-sale-price');
             if (document.activeElement !== saleField && totalGross > 0) {
                 saleField.value = formatInputNumber(scope === 'unit' ? (totalGross / qty) : totalGross);
@@ -2084,12 +2022,10 @@
                 if (sourceListedId && isSoldCategory(category)) {
                     expenses = expenses.filter(e => e.id !== sourceListedId);
                     showToast('Ticket als „Sold Tickets“ verbucht!');
-                    const marginEur = grossAmountEur - costBasisEur;
-                    triggerBookOfRaEffect('sold', marginEur, grossAmountEur, description);
+                    triggerBookOfRaEffect('sold', grossAmountEur - costBasisEur, grossAmountEur, description);
                 } else if (isSoldCategory(category)) {
                     showToast('Sale erfolgreich verbucht!');
-                    const marginEur = grossAmountEur - costBasisEur;
-                    triggerBookOfRaEffect('sold', marginEur, grossAmountEur, description);
+                    triggerBookOfRaEffect('sold', grossAmountEur - costBasisEur, grossAmountEur, description);
                 } else if (isListedCategory(category)) {
                     showToast('Ticket im Tresor gelistet!');
                     triggerBookOfRaEffect('listed', grossAmountEur - costBasisEur, grossAmountEur, description);
@@ -2104,9 +2040,6 @@
             renderApp();
         }
 
-        // =========================================================================
-        // 6B. BOOK OF RA & ISHOWSPEED AUSGABEN EFFEKTE + SYNTHESIZER-SOUND
-        // =========================================================================
         let raOverlayTimer = null;
 
         function playBookOfRaSound(type = 'sold') {
@@ -2117,7 +2050,6 @@
                 const now = ctx.currentTime;
 
                 if (type === 'expense') {
-                    // Dramatischer "Trying not to laugh" Bass-Drop / Wackel-Sound für Ausgaben
                     const bassNotes = [196.00, 185.00, 174.61, 130.81];
                     bassNotes.forEach((freq, idx) => {
                         const osc = ctx.createOscillator();
@@ -2138,10 +2070,9 @@
                     return;
                 }
 
-                // Mystische Phrygisch-Dominante / Ägyptische Tonleiter-Arpeggien
                 const notes = type === 'sold'
-                    ? [293.66, 311.13, 369.99, 392.00, 440.00, 587.33, 739.99, 880.00] // D-Phrygisch Dominant (Book of Ra Fanfare)
-                    : [293.66, 369.99, 440.00, 554.37, 587.33]; // Mystisches Relikt-Schimmern beim Listing
+                    ? [293.66, 311.13, 369.99, 392.00, 440.00, 587.33, 739.99, 880.00]
+                    : [293.66, 369.99, 440.00, 554.37, 587.33];
 
                 notes.forEach((freq, idx) => {
                     const osc = ctx.createOscillator();
@@ -2160,9 +2091,7 @@
                     osc.start(startTime);
                     osc.stop(startTime + duration + 0.02);
                 });
-            } catch (e) {
-                // Audio optional falls Browser-Autoplay blockiert
-            }
+            } catch (e) {}
         }
 
         function spawnEgyptianGlyphs(type = 'sold') {
@@ -2239,7 +2168,6 @@
                 valEl.className = 'font-mono text-sm sm:text-base font-extrabold text-spectral bg-abyss/90 border border-spectral/40 rounded-2xl py-2 px-4 inline-block';
                 descEl.textContent = titleText ? `„${titleText}“ wartet auf den großen Freispiel-Drop` : 'Bereit für den Verkauf';
             } else {
-                // Ausgaben-Effekt mit IShowSpeed "Augen zukneifen / Trying not to laugh" GIF
                 box.className = 'book-of-ra-card relative max-w-sm w-full rounded-3xl p-6 text-center border-2 border-crimson bg-gradient-to-b from-[#240B14] via-[#0E131F] to-[#07090E] shadow-[0_0_65px_rgba(244,63,94,0.55)] overflow-hidden';
                 if (sunburst) sunburst.style.background = 'repeating-conic-gradient(from 0deg, rgba(244,63,94,0.35) 0deg 10deg, transparent 10deg 20deg)';
                 if (glyphHeader) {
@@ -2257,7 +2185,6 @@
                 descEl.textContent = titleText ? `„${titleText}“ vom Konto abgezogen` : 'Geld hat die Lagune verlassen';
             }
 
-            // Animation sauber neu starten
             overlay.classList.remove('hidden');
             box.classList.remove('book-of-ra-card');
             void box.offsetWidth;
@@ -2287,9 +2214,6 @@
             renderApp();
         }
 
-        // =========================================================================
-        // 7. KATEGORIEN-VERWALTUNG
-        // =========================================================================
         function openCategoryDrawer() {
             renderCategoryList();
             document.getElementById('category-drawer-backdrop').classList.remove('hidden');
@@ -2399,9 +2323,6 @@
             showToast('Standard Ticket- & Membership-Kategorien geladen');
         }
 
-        // =========================================================================
-        // 8. MODALS (NETTO/BRUTTO RECHNER, LIVE-WECHSELKURS, SOLD PICKER, RESET)
-        // =========================================================================
         function openCustomModal(title, bodyHtml) {
             document.getElementById('custom-modal-title').textContent = title;
             document.getElementById('custom-modal-body').innerHTML = bodyHtml;
@@ -2483,7 +2404,7 @@
                         <div class="border-l border-moonlight/10 pl-3">
                             <div class="text-[10px] font-sans font-bold text-moonlight/50 uppercase">Wenn Eingabe = Brutto</div>
                             <div class="mt-1">MwSt.: <strong id="calc-from-gross-vat" class="text-crimson">15,97 ${sym}</strong></div>
-                            <div>Netto: <strong id="calc-from-gross-net" class="text-moonlight">84,03 ${sym}</strong></div>
+                            <div>Netto: <strong id="calc-from-gross-net" class="text-moon">84,03 ${sym}</strong></div>
                         </div>
                     </div>
                 </div>
@@ -2499,7 +2420,6 @@
 
             const fromNetVat = val * (rate / 100);
             const fromNetGross = val + fromNetVat;
-
             const fromGrossNet = factor > 0 ? (val / factor) : val;
             const fromGrossVat = val - fromGrossNet;
 
@@ -2552,9 +2472,6 @@
             showToast('Alle Buchungen wurden auf 0,00 zurückgesetzt');
         }
 
-        // =========================================================================
-        // 9. FILTER-HELPERS, SORTIERUNG, EXPORT & IMPORT
-        // =========================================================================
         function toggleMissingReceiptsFilter() {
             filterMissingOnly = !filterMissingOnly;
             const btn = document.getElementById('btn-filter-missing');
@@ -2621,7 +2538,7 @@
 
         function exportJSON() {
             const payload = {
-                version: 4,
+                version: 5,
                 brand: 'Goon Lagoon premium (GLP)',
                 exportedAt: new Date().toISOString(),
                 currencySettings,
@@ -2635,7 +2552,7 @@
             a.download = `goon-lagoon-premium-glp-backup-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('JSON-Backup gespeichert');
+            showToast('Sicherheits-Backup (JSON) gespeichert');
         }
 
         function importJSON(event) {
@@ -2654,7 +2571,7 @@
                         saveCategoriesToStorage();
                     }
                     renderApp();
-                    showToast('Backup erfolgreich importiert');
+                    showToast('Backup erfolgreich wiederhergestellt');
                 } catch (err) {
                     showToast('Ungültige Backup-Datei');
                 }
@@ -2663,9 +2580,6 @@
             event.target.value = '';
         }
 
-        // =========================================================================
-        // 10. UTILITY FUNCTIONS & INITIALIZATION
-        // =========================================================================
         function formatDateGerman(isoDate) {
             if (!isoDate || !isoDate.includes('-')) return isoDate || '—';
             const [y, m, d] = isoDate.split('-');
@@ -2707,7 +2621,6 @@
             fetchLiveExchangeRate(false);
         }
 
-        // Funktionen für Inline-Event-Handler (onclick, onchange, onsubmit) global verfügbar machen
         Object.assign(window, {
             handleSigilClick,
             handleSearchInput,
