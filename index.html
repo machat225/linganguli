@@ -730,7 +730,14 @@
         //     appId: "1:123456789:web:abcdef"
         // };
         // =========================================================================
-        const USER_FIREBASE_CONFIG = null;
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "DEIN_API_KEY",
+            authDomain: "DEIN_PROJEKT.firebaseapp.com",
+            projectId: "DEIN_PROJEKT",
+            storageBucket: "DEIN_PROJEKT.firebasestorage.app",
+            messagingSenderId: "DEINE_SENDER_ID",
+            appId: "DEINE_APP_ID";
+        };
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'glp-nocturne-vault';
         const LOCAL_STORAGE_KEY = 'glp_nocturne_vault_state_v1';
