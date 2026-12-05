@@ -717,26 +717,14 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // =========================================================================
-        // EINFACHER CLOUD-SYNC SCHLÜSSEL (NUR DIESEN WERT NACH FIREBASE-SETUP EINTRAGEN)
-        // Beispiel:
-        // const USER_FIREBASE_CONFIG = {
-        //     apiKey: "AIzaSy...",
-        //     authDomain: "dein-projekt.firebaseapp.com",
-        //     projectId: "dein-projekt",
-        //     storageBucket: "dein-projekt.firebasestorage.app",
-        //     messagingSenderId: "123456789",
-        //     appId: "1:123456789:web:abcdef"
-        // };
-        // =========================================================================
+        
         const USER_FIREBASE_CONFIG = {
             apiKey: "DEIN_API_KEY",
             authDomain: "DEIN_PROJEKT.firebaseapp.com",
             projectId: "DEIN_PROJEKT",
             storageBucket: "DEIN_PROJEKT.firebasestorage.app",
             messagingSenderId: "DEINE_SENDER_ID",
-            appId: "DEINE_APP_ID";
+            appId: "DEINE_APP_ID",
         };
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'glp-nocturne-vault';
