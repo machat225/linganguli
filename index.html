@@ -1556,12 +1556,6 @@
                 balCard.className = 'glass-panel rounded-3xl p-6 border-2 border-moonlight/15 shadow-card relative overflow-hidden cursor-pointer select-none transition-all';
                 balIcon.className = 'w-9 h-9 rounded-2xl bg-moonlight/10 flex items-center justify-center text-moonlight';
             }
-            document.getElementById('kpi-delivered-total').textContent = formatMoney(deliveredTotal);
-            document.getElementById('kpi-delivered-count').textContent = `${deliveredCount} Tickets (EK: ${formatMoney(deliveredCost)})`;
-            const delSign = deliveredMargin >= 0 ? '+' : '';
-            const delMarginEl = document.getElementById('kpi-delivered-margin');
-            delMarginEl.textContent = `Marge: ${delSign}${formatMoney(deliveredMargin)}`;
-            delMarginEl.className = deliveredMargin >= 0 ? 'font-mono font-semibold text-lagoon' : 'font-mono font-semibold text-crimson';
         }
 
         function renderListedPipelineBar() {
