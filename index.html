@@ -762,6 +762,12 @@
             { id: 'cat-delivered', name: 'Delivered Tickets', code: 'DELIVERED', color: '#A855F7' }
         ];
 
+        function isDeliveredCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('delivered') || low.includes('zugestellt');
+        }
+
         let currencySettings = {
             active: 'EUR',
             eurToGbp: 0.85,
@@ -1285,7 +1291,10 @@
             return low.includes('delivered') || low.includes('zugestellt');
         }
 
-        function ensureDeliveredCategory() {
+        function toggleDeliveredStatus(id) {
+            const item = expenses.find(e => e.id === id);
+            if (!item) return;
+
             if (!categories.some(c => isDeliveredCategory(c.name))) {
                 categories.push({
                     id: 'cat-delivered',
@@ -1294,27 +1303,22 @@
                     color: '#A855F7'
                 });
             }
-        }
 
-        function markAsDelivered(id) {
-            const item = expenses.find(e => e.id === id);
-            if (!item) return;
-            ensureDeliveredCategory();
-            const deliveredCat = categories.find(c => isDeliveredCategory(c.name)) || { name: 'Delivered Tickets' };
-            item.category = deliveredCat.name;
-            item.deliveredAt = new Date().toISOString().split('T')[0];
+            item.delivered = !item.delivered;
+            if (item.delivered) {
+                item.category = 'Delivered Tickets';
+                item.deliveredAt = new Date().toISOString().split('T')[0];
+            } else if (isDeliveredCategory(item.category)) {
+                item.category = 'Sold Tickets';
+                delete item.deliveredAt;
+            }
+
             saveExpensesToStorage();
             saveCategoriesToStorage();
             renderApp();
-            showToast(`"${item.description || item.vendor || 'Eintrag'}" als zugestellt (Delivered Tickets) markiert!`);
+            showToast(item.delivered ? 'In „Delivered Tickets“ aufgenommen' : 'Status „Zugestellt“ entfernt');
         }
         
-        function isTicketExpenseCategory(catName) {
-            if (!catName) return false;
-            const low = catName.toLowerCase();
-            return low === 'ausgaben von tickets' || low.includes('ticket-ek');
-        }
-
         function populateCategoryDropdowns() {
             const filterSelect = document.getElementById('filter-category');
             const formSelect = document.getElementById('exp-category');
@@ -1401,7 +1405,7 @@
                     if (isSoldCategory(catFilter)) {
                         if (!isSoldCategory(item.category)) return false;
                     } else if (isDeliveredCategory(catFilter)) {
-                        if (!isDeliveredCategory(item.category)) return false;
+                        if (!Boolean(item.delivered) && !isDeliveredCategory(item.category)) return false;
                     } else if (item.category !== catFilter) {
                         return false;
                     }
@@ -1445,7 +1449,7 @@
                     ticketEkTotal += cost;
                     listedTicketCount += qty;
                     listedPotentialMargin += (gross - cost);
-                } else if (isSoldCategory(item.category)|| isDeliveredCategory(item.category)) {
+                } else if (isSoldCategory(item.category)|| Boolean(item.delivered) || isDeliveredCategory(item.category)) {
                     soldRevenue += gross;
                     ticketEkTotal += cost;
                     soldCostTotal += cost;
@@ -1662,14 +1666,16 @@
                                     Sold →
                                 </button>
                             ` : ''}
-                            ${!isDelivered ? `
-                                <button type="button" onclick="markAsDelivered('${item.id}')" title="Mit 1 Klick als zugestellt (Delivered Tickets) markieren"
-                                    class="px-2.5 py-1.5 rounded-full bg-arcane/15 border border-arcane/40 hover:bg-arcane text-purple-200 hover:text-white text-[11px] font-bold transition-colors mr-1">
-                                    ✓ Zugestellt
+                            ${(isSold || isDelivered || Boolean(item.delivered)) ? `
+                                <button type="button" onclick="toggleDeliveredStatus('${item.id}')" title="In Delivered Tickets aufnehmen / umschalten"
+                                    class="px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-colors mr-1 ${
+                                        (isDelivered || Boolean(item.delivered))
+                                            ? 'bg-arcane text-white border border-arcane'
+                                            : 'bg-arcane/15 border border-arcane/40 hover:bg-arcane text-purple-200 hover:text-white'
+                                    }">
+                                    ${(isDelivered || Boolean(item.delivered)) ? '✓ Delivered' : '→ Delivered'}
                                 </button>
-                            ` : `
-                                <span class="px-2 py-1 rounded-full bg-arcane/10 border border-arcane/25 text-purple-300 text-[10px] font-bold mr-1">Zugestellt</span>
-                            `}
+                            ` : ''}
                             <button type="button" onclick="openExpenseDrawer('${item.id}')" title="Bearbeiten"
                                 class="w-8 h-8 rounded-full hover:bg-mist text-moonlight/65 hover:text-moon inline-flex items-center justify-center transition-colors">
                                 <i class="ph-bold ph-pencil-simple text-sm"></i>
@@ -2693,6 +2699,7 @@
             saveExpenseForm,
             deleteExpense,
             toggleReceiptStatus,
+            toggleDeliveredStatus,
             markAsDelivered,
             toggleMissingReceiptsFilter,
             quickFilterByCategory,
