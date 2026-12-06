@@ -758,7 +758,8 @@
         const DEFAULT_CATEGORIES = [
             { id: 'cat-mem', name: 'Ausgaben von Memberships', code: 'MEM', color: '#F43F5E' },
             { id: 'cat-listed', name: 'Listed Tickets + Preis', code: 'LISTED', color: '#38BDF8' },
-            { id: 'cat-sold', name: 'Sold Tickets', code: 'SOLD', color: '#10B981' }
+            { id: 'cat-sold', name: 'Sold Tickets', code: 'SOLD', color: '#10B981' },
+            { id: 'cat-delivered', name: 'Delivered Tickets', code: 'DELIVERED', color: '#A855F7' }
         ];
 
         let currencySettings = {
@@ -1278,6 +1279,36 @@
             return low.includes('sold') || low.includes('verkauft');
         }
 
+        function isDeliveredCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('delivered') || low.includes('zugestellt');
+        }
+
+        function ensureDeliveredCategory() {
+            if (!categories.some(c => isDeliveredCategory(c.name))) {
+                categories.push({
+                    id: 'cat-delivered',
+                    name: 'Delivered Tickets',
+                    code: 'DELIVERED',
+                    color: '#A855F7'
+                });
+            }
+        }
+
+        function markAsDelivered(id) {
+            const item = expenses.find(e => e.id === id);
+            if (!item) return;
+            ensureDeliveredCategory();
+            const deliveredCat = categories.find(c => isDeliveredCategory(c.name)) || { name: 'Delivered Tickets' };
+            item.category = deliveredCat.name;
+            item.deliveredAt = new Date().toISOString().split('T')[0];
+            saveExpensesToStorage();
+            saveCategoriesToStorage();
+            renderApp();
+            showToast(`"${item.description || item.vendor || 'Eintrag'}" als zugestellt (Delivered Tickets) markiert!`);
+        }
+        
         function isTicketExpenseCategory(catName) {
             if (!catName) return false;
             const low = catName.toLowerCase();
@@ -1369,6 +1400,8 @@
                 if (catFilter !== 'ALL') {
                     if (isSoldCategory(catFilter)) {
                         if (!isSoldCategory(item.category)) return false;
+                    } else if (isDeliveredCategory(catFilter)) {
+                        if (!isDeliveredCategory(item.category)) return false;
                     } else if (item.category !== catFilter) {
                         return false;
                     }
@@ -1412,7 +1445,7 @@
                     ticketEkTotal += cost;
                     listedTicketCount += qty;
                     listedPotentialMargin += (gross - cost);
-                } else if (isSoldCategory(item.category)) {
+                } else if (isSoldCategory(item.category)|| isDeliveredCategory(item.category)) {
                     soldRevenue += gross;
                     ticketEkTotal += cost;
                     soldCostTotal += cost;
@@ -1542,9 +1575,11 @@
                 const cost = Number(item.costBasis) || 0;
                 const isListed = isListedCategory(item.category);
                 const isSold = isSoldCategory(item.category);
+                const isDelivered = isDeliveredCategory(item.category);
+                const isSoldOrDelivered = isSold || isDelivered;
 
                 totalGross += gross;
-                if (isSold) {
+                if (isSoldOrDelivered) {
                     hasAnySold = true;
                     totalSoldMargin += (gross - cost);
                 }
@@ -1627,6 +1662,14 @@
                                     Sold →
                                 </button>
                             ` : ''}
+                            ${!isDelivered ? `
+                                <button type="button" onclick="markAsDelivered('${item.id}')" title="Mit 1 Klick als zugestellt (Delivered Tickets) markieren"
+                                    class="px-2.5 py-1.5 rounded-full bg-arcane/15 border border-arcane/40 hover:bg-arcane text-purple-200 hover:text-white text-[11px] font-bold transition-colors mr-1">
+                                    ✓ Zugestellt
+                                </button>
+                            ` : `
+                                <span class="px-2 py-1 rounded-full bg-arcane/10 border border-arcane/25 text-purple-300 text-[10px] font-bold mr-1">Zugestellt</span>
+                            `}
                             <button type="button" onclick="openExpenseDrawer('${item.id}')" title="Bearbeiten"
                                 class="w-8 h-8 rounded-full hover:bg-mist text-moonlight/65 hover:text-moon inline-flex items-center justify-center transition-colors">
                                 <i class="ph-bold ph-pencil-simple text-sm"></i>
@@ -2611,6 +2654,7 @@
 
         function initApp() {
             loadStateFromLocalBrowser();
+            ensureDeliveredCategory();
             loadCurrencySettings();
             renderApp();
             initCloudSync();
@@ -2649,6 +2693,7 @@
             saveExpenseForm,
             deleteExpense,
             toggleReceiptStatus,
+            markAsDelivered,
             toggleMissingReceiptsFilter,
             quickFilterByCategory,
             toggleSort,
