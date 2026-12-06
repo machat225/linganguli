@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goon Lagoon premium — Nocturne Vault & Ticket Ledger</title>
+    <title>Goon Lagoon premium: Nocturne Vault & Ticket Ledger</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cinzel, Bricolage Grotesque, Plus Jakarta Sans & JetBrains Mono -->
@@ -282,8 +282,8 @@
             </div>
         </section>
 
-        <!-- 4 KPI Summary Cards -->
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <!-- 5 KPI Summary Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5">
             <div class="bg-gradient-to-br from-vault via-obsidian to-abyss rounded-3xl p-6 border border-moon/25 shadow-float relative overflow-hidden">
                 <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-moon/10 blur-xl pointer-events-none"></div>
                 <div class="flex items-center justify-between mb-3">
@@ -331,6 +331,21 @@
                 <div class="flex items-center justify-between text-xs text-moonlight/65">
                     <span class="font-semibold">Ticket-Marge: <strong id="kpi-sold-margin" class="font-mono text-lagoon">+0,00 €</strong></span>
                     <span id="kpi-sold-pct" class="font-mono font-bold px-2 py-0.5 rounded-full bg-lagoon/15 text-lagoon">0,0 %</span>
+                </div>
+            </div>
+            <div class="glass-panel rounded-3xl p-6 border-arcane/30 shadow-card relative overflow-hidden hover:border-arcane/55 transition-colors">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Delivered Tickets</span>
+                    <span class="w-9 h-9 rounded-2xl bg-arcane/15 border border-arcane/30 flex items-center justify-center text-purple-300">
+                        <i class="ph-bold ph-package text-lg"></i>
+                    </span>
+                </div>
+                <div id="kpi-delivered-total" class="font-mono text-2xl sm:text-3xl font-bold font-tabular tracking-tight text-moonlight mb-2">
+                    0,00 €
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs text-moonlight/65">
+                    <span id="kpi-delivered-count" class="font-bold text-purple-300">0 Tickets (EK: 0,00 €)</span>
+                    <span id="kpi-delivered-margin" class="font-mono font-semibold text-lagoon">Marge: +0,00 €</span>
                 </div>
             </div>
 
@@ -758,7 +773,8 @@
         const DEFAULT_CATEGORIES = [
             { id: 'cat-mem', name: 'Ausgaben von Memberships', code: 'MEM', color: '#F43F5E' },
             { id: 'cat-listed', name: 'Listed Tickets + Preis', code: 'LISTED', color: '#38BDF8' },
-            { id: 'cat-sold', name: 'Sold Tickets', code: 'SOLD', color: '#10B981' }
+            { id: 'cat-sold', name: 'Sold Tickets', code: 'SOLD', color: '#10B981' },
+            { id: 'cat-delivered', name: 'Delivered Tickets', code: 'DELIVERED', color: '#A855F7' }
         ];
 
         let currencySettings = {
@@ -1278,12 +1294,57 @@
             return low.includes('sold') || low.includes('verkauft');
         }
 
+        function isDeliveredCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('delivered') || low.includes('zugestellt');
+        }
+
+        function ensureDeliveredCategory() {
+            if (!categories.some(c => isDeliveredCategory(c.name))) {
+                categories.push({
+                    id: 'cat-delivered',
+                    name: 'Delivered Tickets',
+                    code: 'DELIVERED',
+                    color: '#A855F7'
+                });
+            }
+        }
+        
+        function toggleDeliveredStatus(id) {
+            const item = expenses.find(e => e.id === id);
+            if (!item) return;
+
+            if (!categories.some(c => isDeliveredCategory(c.name))) {
+                categories.push({
+                    id: 'cat-delivered',
+                    name: 'Delivered Tickets',
+                    code: 'DELIVERED',
+                    color: '#A855F7'
+                });
+            }
+
+            item.delivered = !item.delivered;
+            if (item.delivered) {
+                item.category = 'Delivered Tickets';
+                item.deliveredAt = new Date().toISOString().split('T')[0];
+            } else if (isDeliveredCategory(item.category)) {
+                item.category = 'Sold Tickets';
+                delete item.deliveredAt;
+            }
+
+            saveExpensesToStorage();
+            saveCategoriesToStorage();
+            renderApp();
+            showToast(item.delivered ? 'In „Delivered Tickets“ aufgenommen' : 'Status „Zugestellt“ entfernt');
+        }
+
         function isTicketExpenseCategory(catName) {
             if (!catName) return false;
             const low = catName.toLowerCase();
-            return low === 'ausgaben von tickets' || low.includes('ticket-ek');
+            return low.includes('ticket-ek') || low.includes('ticket ek') || low.includes('ticketeinkauf') || low.includes('ticket-einkauf');
         }
-
+        
         function populateCategoryDropdowns() {
             const filterSelect = document.getElementById('filter-category');
             const formSelect = document.getElementById('exp-category');
@@ -1295,7 +1356,7 @@
                 categories.forEach(cat => {
                     const opt = document.createElement('option');
                     opt.value = cat.name;
-                    if (isSoldCategory(cat.name)) {
+                    if (isSoldCategory(cat.name) || isDeliveredCategory(cat.name)) {
                         const soldMarginSum = expenses
                             .filter(e => isSoldCategory(e.category))
                             .reduce((acc, e) => acc + ((Number(e.grossAmount) || 0) - (Number(e.costBasis) || 0)), 0);
@@ -1369,6 +1430,8 @@
                 if (catFilter !== 'ALL') {
                     if (isSoldCategory(catFilter)) {
                         if (!isSoldCategory(item.category)) return false;
+                    } else if (isDeliveredCategory(catFilter)) {
+                        if (!Boolean(item.delivered) && !isDeliveredCategory(item.category)) return false;
                     } else if (item.category !== catFilter) {
                         return false;
                     }
@@ -1400,6 +1463,10 @@
             let soldRevenue = 0;
             let soldMarginTotal = 0;
             let soldCostTotal = 0;
+            let deliveredTotal = 0;
+            let deliveredCount = 0;
+            let deliveredCost = 0;
+            let deliveredMargin = 0;
 
             filteredExpenses.forEach(item => {
                 const qty = Math.max(1, Number(item.quantity) || 1);
@@ -1412,7 +1479,7 @@
                     ticketEkTotal += cost;
                     listedTicketCount += qty;
                     listedPotentialMargin += (gross - cost);
-                } else if (isSoldCategory(item.category)) {
+                } else if (isSoldCategory(item.category)|| Boolean(item.delivered) || isDeliveredCategory(item.category)) {
                     soldRevenue += gross;
                     ticketEkTotal += cost;
                     soldCostTotal += cost;
@@ -1422,11 +1489,24 @@
                 } else {
                     memExpenses += gross;
                 }
+                if (Boolean(item.delivered) || isDeliveredCategory(item.category)) {
+                    deliveredTotal += gross;
+                    deliveredCount += qty;
+                    deliveredCost += cost;
+                    deliveredMargin += (gross - cost);
+                }
             });
 
             const totalExpenses = memExpenses + ticketEkTotal;
             const overallBalance = soldRevenue - totalExpenses;
 
+            document.getElementById('kpi-delivered-total').textContent = formatMoney(deliveredTotal);
+            document.getElementById('kpi-delivered-count').textContent = `${deliveredCount} Tickets (EK: ${formatMoney(deliveredCost)})`;
+            const delSign = deliveredMargin >= 0 ? '+' : '';
+            const delMarginEl = document.getElementById('kpi-delivered-margin');
+            delMarginEl.textContent = `Marge: ${delSign}${formatMoney(deliveredMargin)}`;
+            delMarginEl.className = deliveredMargin >= 0 ? 'font-mono font-semibold text-lagoon' : 'font-mono font-semibold text-crimson';
+            
             document.getElementById('kpi-expenses-total').textContent = formatMoney(totalExpenses);
             document.getElementById('kpi-expenses-mem').textContent = formatMoney(memExpenses);
             document.getElementById('kpi-expenses-ticket-ek').textContent = formatMoney(ticketEkTotal);
@@ -1542,9 +1622,11 @@
                 const cost = Number(item.costBasis) || 0;
                 const isListed = isListedCategory(item.category);
                 const isSold = isSoldCategory(item.category);
+                const isDelivered = isDeliveredCategory(item.category);
+                const isSoldOrDelivered = isSold || isDelivered;
 
                 totalGross += gross;
-                if (isSold) {
+                if (isSoldOrDelivered) {
                     hasAnySold = true;
                     totalSoldMargin += (gross - cost);
                 }
@@ -1554,7 +1636,7 @@
                 const dateFormatted = formatDateGerman(item.date);
 
                 let marginBadgeHtml = '';
-                if (isSold) {
+                if (isSoldOrDelivered) {
                     const margin = gross - cost;
                     const marginPct = cost > 0 ? ((margin / cost) * 100) : 0;
                     const sign = margin >= 0 ? '+' : '';
@@ -1608,10 +1690,10 @@
                         </div>
                     </td>
                     <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div class="font-mono text-xs sm:text-sm font-bold font-tabular ${isSold ? 'text-lagoon' : 'text-moonlight'}">
-                            ${isSold ? '+' : ''}${formatMoney(gross)}
+                        <div class="font-mono text-xs sm:text-sm font-bold font-tabular ${isSoldOrDelivered ? 'text-lagoon' : 'text-moonlight'}">
+                            ${isSoldOrDelivered ? '+' : ''}${formatMoney(gross)}
                         </div>
-                        ${(isListed || isSold) && cost > 0 ? `<div class="font-mono text-[10px] text-moonlight/50">EK: ${formatMoney(cost)}</div>` : `<div class="font-mono text-[10px] text-moonlight/45">Netto: ${formatMoney(item.netAmount)}</div>`}
+                        ${(isListed || isSoldOrDelivered) && cost > 0 ? `<div class="font-mono text-[10px] text-moonlight/50">EK: ${formatMoney(cost)}</div>` : `<div class="font-mono text-[10px] text-moonlight/45">Netto: ${formatMoney(item.netAmount)}</div>`}
                     </td>
                     <td class="py-3.5 px-4 text-center">
                         <button type="button" onclick="toggleReceiptStatus('${item.id}')" title="Belegstatus umschalten"
@@ -1625,6 +1707,16 @@
                                 <button type="button" onclick="openExpenseDrawerForSoldFromListed('${item.id}')" title="Als Sold Tickets verbuchen"
                                     class="px-2.5 py-1.5 rounded-full bg-lagoon/15 border border-lagoon/35 hover:bg-lagoon text-lagoon hover:text-abyss text-[11px] font-bold transition-colors mr-1">
                                     Sold →
+                                </button>
+                            ` : ''}
+                            ${(isSold || isDelivered || Boolean(item.delivered)) ? `
+                                <button type="button" onclick="toggleDeliveredStatus('${item.id}')" title="In Delivered Tickets aufnehmen / umschalten"
+                                    class="px-2.5 py-1.5 rounded-full text-[11px] font-bold transition-colors mr-1 ${
+                                        (isDelivered || Boolean(item.delivered))
+                                            ? 'bg-arcane text-white border border-arcane'
+                                            : 'bg-arcane/15 border border-arcane/40 hover:bg-arcane text-purple-200 hover:text-white'
+                                    }">
+                                    ${(isDelivered || Boolean(item.delivered)) ? '✓ Delivered' : '→ Delivered'}
                                 </button>
                             ` : ''}
                             <button type="button" onclick="openExpenseDrawer('${item.id}')" title="Bearbeiten"
@@ -2611,6 +2703,7 @@
 
         function initApp() {
             loadStateFromLocalBrowser();
+            ensureDeliveredCategory();
             loadCurrencySettings();
             renderApp();
             initCloudSync();
@@ -2649,6 +2742,7 @@
             saveExpenseForm,
             deleteExpense,
             toggleReceiptStatus,
+            toggleDeliveredStatus,
             toggleMissingReceiptsFilter,
             quickFilterByCategory,
             toggleSort,
