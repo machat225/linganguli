@@ -1323,6 +1323,12 @@
             renderApp();
             showToast(item.delivered ? 'In „Delivered Tickets“ aufgenommen' : 'Status „Zugestellt“ entfernt');
         }
+
+        function isTicketExpenseCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('ticket-ek') || low.includes('ticket ek') || low.includes('ticketeinkauf') || low.includes('ticket-einkauf');
+        }
         
         function populateCategoryDropdowns() {
             const filterSelect = document.getElementById('filter-category');
