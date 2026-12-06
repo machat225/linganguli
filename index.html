@@ -1291,6 +1291,23 @@
             return low.includes('delivered') || low.includes('zugestellt');
         }
 
+        function isDeliveredCategory(catName) {
+            if (!catName) return false;
+            const low = catName.toLowerCase();
+            return low.includes('delivered') || low.includes('zugestellt');
+        }
+
+        function ensureDeliveredCategory() {
+            if (!categories.some(c => isDeliveredCategory(c.name))) {
+                categories.push({
+                    id: 'cat-delivered',
+                    name: 'Delivered Tickets',
+                    code: 'DELIVERED',
+                    color: '#A855F7'
+                });
+            }
+        }
+        
         function toggleDeliveredStatus(id) {
             const item = expenses.find(e => e.id === id);
             if (!item) return;
@@ -1330,7 +1347,7 @@
                 categories.forEach(cat => {
                     const opt = document.createElement('option');
                     opt.value = cat.name;
-                    if (isSoldCategory(cat.name)) {
+                    if (isSoldCategory(cat.name) || isDeliveredCategory(cat.name)) {
                         const soldMarginSum = expenses
                             .filter(e => isSoldCategory(e.category))
                             .reduce((acc, e) => acc + ((Number(e.grossAmount) || 0) - (Number(e.costBasis) || 0)), 0);
