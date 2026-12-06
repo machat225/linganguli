@@ -762,12 +762,6 @@
             { id: 'cat-delivered', name: 'Delivered Tickets', code: 'DELIVERED', color: '#A855F7' }
         ];
 
-        function isDeliveredCategory(catName) {
-            if (!catName) return false;
-            const low = catName.toLowerCase();
-            return low.includes('delivered') || low.includes('zugestellt');
-        }
-
         let currencySettings = {
             active: 'EUR',
             eurToGbp: 0.85,
@@ -1283,12 +1277,6 @@
             if (!catName) return false;
             const low = catName.toLowerCase();
             return low.includes('sold') || low.includes('verkauft');
-        }
-
-        function isDeliveredCategory(catName) {
-            if (!catName) return false;
-            const low = catName.toLowerCase();
-            return low.includes('delivered') || low.includes('zugestellt');
         }
 
         function isDeliveredCategory(catName) {
